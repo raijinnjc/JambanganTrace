@@ -86,7 +86,7 @@ class AcceptanceTests(TransactionTestCase):
     def renew_quality(self, lot, code="MUTU-04", value="3"):
         draft=self.cmd("MUT","assessment.new",lot.pk,{"expected_version":lot.version,
                        "profile_id":str(QualityProfile.objects.get().pk)})
-        current=(timezone.now()-timedelta(seconds=2)).isoformat()
+        current=max(lot.ended_at, db_now()-timedelta(seconds=2)).isoformat()
         return self.cmd("MUT","assessment.edit",draft["id"],{
             "expected_version":1,"sampled_at":current,"tested_at":current,"lab_code":"LAB-DEMO",
             "numeric_value":value,"category_value":"Biru","numeric_method":"DEMO-A","numeric_unit":"tanpa satuan",
