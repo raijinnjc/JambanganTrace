@@ -1,4 +1,4 @@
-import {api,role,esc,alert,panel,link,table,pages,input,choose,query,when,mass,badge} from './common.js';
+import {api,role,esc,alert,panel,link,table,pages,input,choose,query,when,mass,stamp,choicesFrom} from './common.js';
 
 const attentionLabels={
  MASS:'Selisih neraca', QUALITY_DRAFT:'Draf asesmen belum diajukan', RELEASE:'Pelepasan menunggu putusan',
@@ -48,22 +48,30 @@ function ledger(metrics,cutoff){
 export async function dashboard(filters,page,{signal,selected=6}={}){
  const params={...filters,page:String(page)};
  if(!params.cutoff)delete params.cutoff;
- const [d,options,audit]=await Promise.all([api('dashboard?'+query(params),{signal}),api('lots',{signal}),
+ const [d,options,audit]=await Promise.all([api('dashboard?'+query(params),{signal}),choicesFrom('lots',{},{signal}),
   role('ADM')?api('audit',{signal}):null]);
- const cutoff=Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta',dateStyle:'short',timeStyle:'medium'})
-  .format(new Date(d.period.cutoff)).replace(' ','T');
- const lotChoices=options.items.map(x=>[x.id,x.code]);
+ const lotChoices=options.map(x=>[x.id,x.code]);
  if(filters.lot&&!lotChoices.some(([id])=>id===filters.lot))lotChoices.push([filters.lot,'Lot terpilih']);
  const toolbar='<form class="filters" id="report-filter">'+input('dari','Awal kohor',filters.dari,'date')+
-  input('sampai','Akhir kohor · eksklusif',filters.sampai,'date')+input('cutoff','Cutoff · WIB',cutoff,'datetime-local')+
-  choose('lot','Lot',[['','Semua lot'],...lotChoices],filters.lot)+'<button type="submit" class="details-button">Terapkan filter</button></form>';
+  input('sampai','Akhir kohor · eksklusif',filters.sampai,'date')+input('cutoff','Cutoff · WIB',filters.cutoff?.replace('+07:00','')||'','datetime-local',{hint:'Kosong memakai akhir kohor atau waktu server.'})+
+  choose('lot','Saring lot',[['','Semua lot'],...lotChoices],filters.lot)+'<button type="submit" class="details-button">Terapkan filter</button></form>';
  const attention=d.recap.items.flatMap(row=>(row.attention||[]).filter(key=>attentionLabels[key]).map(key=>
   '<article class="attention-item"><small>'+esc(attentionLabels[key])+'</small><p>'+link('lot/'+row.id+'/riwayat',row.code)+'</p></article>'));
+ const state=row=>{
+  if(row.safety)return row.safety;
+  if(row.status==='RECONCILIATION_PENDING')return 'Selisih neraca';
+  if(row.quality==='FAIL')return 'Mutu tidak sesuai';
+  if(row.quality==='INCOMPLETE')return 'Bukti belum lengkap';
+  if(row.received_g<row.dispatched_g)return 'Terima sebagian';
+  if(row.used_g>0&&row.used_g===row.compost_g)return 'Pakai terverifikasi';
+  return row.release||row.status;
+ };
  const recap='<section id="records" data-report-part="recap"><div class="section-line"><h2>Rekam lot</h2><small>'+
   esc(d.recap.total)+' lot · cutoff '+esc(when(d.period.cutoff))+'</small></div>'+
-  table(['Lot','Selesai','Proses','Kompos','Mutu','Pelepasan','Keselamatan','Kirim','Terima','Pakai'],
-   d.recap.items.map(x=>[link('lot/'+x.id+'/riwayat',x.code),esc(when(x.finished_at)),badge(x.status),x.compost_g===null?'Belum final':mass(x.compost_g),
-    badge(x.quality),badge(x.release),badge(x.safety),mass(x.dispatched_g),mass(x.received_g),mass(x.used_g)]),[3,7,8,9])+pages(d.recap)+'</section>';
+  table(['Lot','Proses','Keadaan','Kompos','Terima','Pakai sah'],
+   d.recap.items.map(x=>[link('lot/'+x.id,x.code),esc(stamp(x.status)),esc(stamp(state(x))),
+    x.compost_g===null?'—':mass(x.compost_g),mass(x.received_g),mass(x.used_g)]),[3,4,5])+
+  (d.recap.total>d.recap.page_size?pages(d.recap):'')+'</section>';
  const auditPanel=audit?panel('Audit aktivitas',table(['Waktu','Akun','Aksi','Hasil','Alasan'],audit.items.map(row=>
   [esc(when(row.occurred_at)),esc(row.actor||'—'),esc(row.action),esc(row.result),esc(row.reason||'—')]))):'';
  return '<article class="concept-a-report"><div class="a-intro" id="report"><div><p class="eyebrow">Ringkasan</p>'+

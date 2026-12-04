@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import path, re_path
 
 from jt.api import auth_view, resource
 from jt.ui import workspace
@@ -44,6 +44,13 @@ ROUTES = {
     "evidence/<uuid:pk>/download": {"GET": "download"},
 }
 
-urlpatterns = [path("", workspace)]
+urlpatterns = [
+    path("", workspace),
+    path("masuk/", workspace, {"login": True}, name="login"),
+    path("ringkasan/", workspace, name="dashboard"),
+    re_path(r"^material/(?:[\da-f-]{36}/|baru/)?$", workspace),
+    re_path(r"^lot/(?:(?:[\da-f-]{36}|baru)/(?:[a-z]+/)?)?$", workspace),
+    re_path(r"^distribusi/(?:(?:[\da-f-]{36}|baru)/(?:[\da-f-]{36}/)?)?$", workspace),
+]
 urlpatterns += [path(f"api/v1/auth/{a}", auth_view, {"action": a}) for a in ("csrf", "login", "logout", "me")]
 urlpatterns += [path(f"api/v1/{route}", resource(methods)) for route, methods in ROUTES.items()]

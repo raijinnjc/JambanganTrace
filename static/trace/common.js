@@ -1,3 +1,5 @@
+import {route} from './navigation.js';
+
 export const $ = selector => document.querySelector(selector);
 export const actor = JSON.parse($('#principal').textContent);
 export const role = (...possible) => possible.includes(actor?.role);
@@ -10,7 +12,7 @@ export function wibNow(){
  const parts=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta',dateStyle:'short',timeStyle:'medium'}).format(new Date());
  return parts.replace(' ','T').slice(0,19);
 }
-export const link=(hash,text)=>'<a href="#'+esc(hash)+'">'+esc(text)+'</a>';
+export const link=(path,text)=>'<a href="'+esc(route(path))+'">'+esc(text)+'</a>';
 export const alert=(text,tone='info')=>'<div class="alert '+tone+'">'+esc(text)+'</div>';
 export const panel=(title,body)=>'<section class="panel stack"><h2>'+esc(title)+'</h2>'+body+'</section>';
 export const heading=(title,desc='',action='')=>'<div class="head"><div><h1 id="page-title" tabindex="-1">'+esc(title)+'</h1><p class="sub">'+esc(desc)+'</p></div>'+action+'</div>';
@@ -48,7 +50,9 @@ export function input(name,label,value='',type='text',options={}){
 }
 export const choose=(key,label,values,selected='')=>input(key,label,selected,'select',{choices:values});
 export const amount=(key,label,grams=null)=>input(key,label,grams==null?'':String(Number(grams)/1000),'text',{decimal:true});
-export const actionLink=(hash,name)=>'<a class="btn primary" href="#'+esc(hash)+'">'+esc(name)+'</a>';
+export const actionLink=(path,name)=>'<a class="btn primary" href="'+esc(route(path))+'">'+esc(name)+'</a>';
+export const inspectButton=(title,items,label='Inspeksi')=>'<button class="details-button" type="button" data-inspect="'+
+ esc(JSON.stringify({title,items}))+'">'+esc(label)+'</button>';
 export const button=(text)=>'<button class="btn primary" type="submit">'+esc(text)+'</button>';
 export function pages(data){return '<div class="table-foot"><button class="btn small" data-page="'+(data.page-1)+'" '+(data.page<=1?'disabled':'')+'>Sebelumnya</button>'+
  '<span>Halaman '+data.page+' · '+data.total+' rekaman</span><button class="btn small" data-page="'+(data.page+1)+'" '+(data.page*25>=data.total?'disabled':'')+'>Berikutnya</button></div>';}
@@ -72,12 +76,22 @@ export async function api(url,opts={}){
  return payload.data;
 }
 export const query=params=>new URLSearchParams(params).toString();
+export async function choicesFrom(path, params={}, {signal}={}) {
+ const first=await api(path+'?'+query({...params,page:1}),{signal});
+ const choices=[...first.items];
+ for(let page=2;choices.length<first.total;page++){
+  const next=await api(path+'?'+query({...params,page}),{signal});
+  if(!next.items.length)break;
+  choices.push(...next.items);
+ }
+ return choices;
+}
 export const proof=(eid,type,id,slot='main')=>eid?'<a href="/api/v1/evidence/'+esc(eid)+'/download?'+esc(query({
  context_type:type,context_id:id,slot
 }))+'">Unduh bukti sintetis</a>':'';
 export async function evidenceSelect(kind,action,contextType,contextId,key='evidence_id',selected=''){
  const params={kind,action};
  if(contextId)Object.assign(params,{context_type:contextType,context_id:contextId});
- const result=await api('evidence/catalog?'+query(params));
- return choose(key,'Bukti '+kind.toLowerCase(),[['','Pilih bukti katalog'],...result.items.map(x=>[x.id,x.label_demo])],selected);
+ const result=await choicesFrom('evidence/catalog',params);
+ return choose(key,'Bukti '+kind.toLowerCase(),[['','Pilih bukti katalog'],...result.map(x=>[x.id,x.label_demo])],selected);
 }

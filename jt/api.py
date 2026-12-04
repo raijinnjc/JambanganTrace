@@ -182,6 +182,12 @@ def fetch(action, target, role, q):
             return read.correction_projection(row)
         if q.get("state"):
             rows = rows.filter(state=q["state"])
+        if q.get("shipment"):
+            from django.db.models import Q
+            from .values import identifier
+
+            shipment = identifier(q["shipment"], "shipment")
+            rows = rows.filter(Q(receipt__shipment_id=shipment) | Q(usage_decision__claim__receipt__shipment_id=shipment))
         return read.collection(rows, q, read.correction_projection, sort=("-created_at", "-pk"))
     if action == "catalog":
         return read.catalog(role, q)

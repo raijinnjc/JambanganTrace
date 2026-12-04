@@ -1,4 +1,5 @@
 {% load static %}
-<picture class="login-brand">
-  <img src="{% static 'trace/brand/logo-light.svg' %}" width="175" height="28" alt="Jambangan Trace">
+<picture class="brand">
+  <source media="(max-width:660px)" srcset="{% static 'trace/brand/brandmark.svg' %}">
+  <img src="{% static 'trace/brand/logo-horizontal.svg' %}" width="175" height="28" alt="Jambangan Trace">
 </picture>
