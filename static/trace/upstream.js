@@ -1,3 +1,4 @@
+import {balanceGraphic, traceGraph} from './visuals.js';
 import {actor, role, labelQuality, api, esc, alert, panel, heading, link, stats, kv, badge, table, pages,
  input, amount, choose, actionLink, stamp, proof, query, when, wibNow, mass, evidenceSelect} from './common.js';
 import {command, reason} from './forms.js';
@@ -53,6 +54,7 @@ function localValue(instant){
 }
 
 export async function lots(id, tab, ctx){
+ if(id==='baru'&&!role('OLH'))return heading('Akses dibatasi','Pembuatan lot memerlukan peran OLH.');
  if(id==='baru')return heading('Buat lot','Alokasi diposting bersamaan saat lot dimulai.')+panel('Identitas lot',
    command('lots','Simpan draf lot',input('method','Metode proses','Kompos konvensional'),{},{next:'lot/{id}/input'}));
  if(!id){
@@ -69,8 +71,9 @@ export async function lots(id, tab, ctx){
  const base='lot/'+id;
  const nav='<nav class="tabs" aria-label="Panel lot">'+tabs.map(([t,n])=>'<a class="tab" href="#'+base+'/'+t+'"'+(t===tab?' aria-current="page"':'')+'>'+esc(n)+'</a>').join('')+'</nav>';
  const sections={ikhtisar:overview,input:allocate,neraca:reconcile,mutu:qualityPanel,rilis:releasePanel,aman:safetyPanel,riwayat:timeline};
- return heading(l.code,'Lot kompos · data sintetis','<div class="actions">'+badge(l.status)+badge(l.quality)+badge(l.release)+badge(l.safety)+'</div>')+
-  '<div class="stack">'+nav+await sections[tab](l,ctx)+'</div>';
+ return '<article class="lot-workbench" data-lot="'+esc(l.id)+'"><div class="lot-identity">'+
+  heading(l.code,'Lot kompos · data sintetis','<div class="actions">'+badge(l.status)+badge(l.quality)+badge(l.release)+badge(l.safety)+'</div>')+
+  '</div>'+nav+'<div class="lot-section panel-swap">'+await sections[tab](l,ctx)+'</div></article>';
 }
 
 function overview(l) {
@@ -79,7 +82,9 @@ function overview(l) {
 }
 async function allocate(l) {
  const rows=await api('lots/'+l.id+'/allocations');
- if(l.status!=='DRAFT'||!role('OLH')||l.actor!==actor.alias)return panel('Input dan alokasi',
+ const provenance=rows.map(r=>'<article class="attention-item"><small>'+esc(r.origin?'Induk '+r.origin:'Asal belum diketahui')+
+  '</small><p><strong>'+esc(r.code)+'</strong> · '+esc(mass(r.amount_g))+'</p></article>').join('');
+ if(l.status!=='DRAFT'||!role('OLH')||l.actor!==actor.alias)return panel('Input dan alokasi',(provenance?'<div class="attention-list">'+provenance+'</div>':'')+
   table(['Fraksi','Induk','Massa alokasi'],rows.map(r=>[role('TER','OLH')?link('material/'+r.material_id,r.code):esc(r.code),esc(r.origin||'Asal belum diketahui'),mass(r.amount_g)]),[2]));
  const optsResult=await api('materials?eligible=1');
  const options=[['','Pilih fraksi'],...optsResult.items.map(x=>[x.id,x.code+' · '+mass(x.available_g)+' tersedia · '+(x.parent_code||'asal belum diketahui')])];
@@ -97,7 +102,7 @@ async function allocate(l) {
 async function reconcile(l) {
  const path='lots/'+l.id, x=await api(path+'/outputs');
  const text=x.gap_g==null?'Lengkapi hasil proses.':x.gap_g===0?'Neraca sesuai':x.gap_g>0?'Massa belum terjelaskan':'Keluaran melebihi input';
- let body='<div class="two"><div class="dim"><h3>Input terukur</h3>'+kv([['Input total',mass(x.input_g)],['Tambahan',mass(x.additive_g)]])+
+ let body=balanceGraphic(x)+'<div class="two"><div class="dim"><h3>Input terukur</h3>'+kv([['Input total',mass(x.input_g)],['Tambahan',mass(x.additive_g)]])+
   '</div><div class="dim"><h3>Hasil dan kehilangan</h3>'+kv([['Kompos ayakan',mass(x.compost_g)],['Residu',mass(x.residue_g)],
   ['Keluaran lain',mass(x.other_output_g)],['Kehilangan terukur',mass(x.measured_loss_g)]])+'</div></div>'+
   alert(text+(x.gap_g==null?'':' · '+(x.gap_g>0?'+':'')+mass(x.gap_g)),x.gap_g===0?'ok':'warn');
@@ -185,8 +190,8 @@ async function safetyPanel(l) {
 
 async function timeline(l) {
  const events=await api('lots/'+l.id+'/timeline');
- return panel('Riwayat ketertelusuran',events.length?'<ol class="events">'+events.map(row=>
+ return panel('Riwayat ketertelusuran',events.length?traceGraph(events,when)+'<details open><summary>Urutan kejadian</summary><ol class="events">'+events.map(row=>
   '<li><time>'+esc(when(row.event_at))+' · dicatat '+esc(when(row.posted_at))+'</time><strong>'+esc(row.label)+'</strong><p class="muted">'+
-  esc([row.role,row.code,row.mass_g==null?null:mass(row.mass_g)].filter(Boolean).join(' · '))+'</p></li>').join('')+'</ol>':
+  esc([row.role,row.code,row.mass_g==null?null:mass(row.mass_g)].filter(Boolean).join(' · '))+'</p></li>').join('')+'</ol></details>':
   alert('Belum ada kejadian terposting.','neutral'));
 }

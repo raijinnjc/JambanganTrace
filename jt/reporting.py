@@ -136,6 +136,7 @@ def report(params):
             sent, arrived, applied = quantity_chain(lot, cutoff)
             gate = release_gate(lot, cutoff, cutoff)
             recap.append({"id": lot.pk, "code": lot.code, "finished_at": lot.ended_at if complete else None,
+                          "attention": lot_attention(lot, status, cutoff),
                           "status": status, "compost_g": lot.compost_g if complete else None,
                           "quality": QUALITY_LABEL if gate["quality"] == "PASS" else gate["quality"],
                           "release": gate["decision"].decision if gate["decision"] else None, "safety": gate["safety"],
@@ -148,6 +149,33 @@ def report(params):
                       "dispatched_g": dispatched, "received_g": received, "used_g": used, "residue_g": residue},
             "kpis": metrics, "recap": recap,
         }
+
+
+def lot_attention(lot, status, cutoff):
+    marks = []
+    if status == "RECONCILIATION_PENDING":
+        marks.append("MASS")
+    # Draf is provisional. Its presence, not its current contents, is contemporaneous.
+    assessments = lot.assessments.filter(created_at__lt=cutoff)
+    if assessments.filter(submitted_at__isnull=True).exists() or assessments.filter(submitted_at__gte=cutoff).exists():
+        marks.append("QUALITY_DRAFT")
+    if lot.release_requests.filter(posted_at__lt=cutoff).exclude(outcome__posted_at__lt=cutoff).exists():
+        marks.append("RELEASE")
+    outstanding = False
+    pending_use = False
+    for shipment in lot.shipments.filter(posted_at__lt=cutoff):
+        receipts = list(receipt_rows(shipment, cutoff))
+        closed = hasattr(shipment, "closure") and shipment.closure.posted_at < cutoff
+        if not closed and sum(current_amount(row, cutoff) for row in receipts) < shipment.amount_g:
+            outstanding = True
+        for receipt in receipts:
+            if receipt.claims.filter(submitted_at__lt=cutoff).exclude(outcome__posted_at__lt=cutoff).exists():
+                pending_use = True
+    if outstanding:
+        marks.append("RECEIPT")
+    if pending_use:
+        marks.append("USE")
+    return marks
 
 
 def open_lot_state(lot, cutoff):

@@ -1,4 +1,6 @@
-import {$,actor,role,api,esc,alert,panel,heading,link,table,pages,input,choose,query,when,mass,badge,toast} from './common.js';
+import {$,actor,api,alert,heading,input,toast} from './common.js';
+import {dashboard} from './dashboard.js';
+import {handleInspection} from './interaction.js';
 import {bindCommands} from './forms.js';
 import {materials,lots} from './upstream.js';
 import {distribution} from './downstream.js';
@@ -13,42 +15,6 @@ const context = {
     '<button class="btn" type="submit">Cari</button></form>';},
 };
 
-function renderFixturePeriod(p) {
- const format=value=>String(value).slice(0,10);
- const cutoff=Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta',dateStyle:'short',timeStyle:'medium'}).format(new Date(p.cutoff)).replace(' ','T');
- return {start:filters.dari||format(p.from),end:filters.sampai||format(p.to),cutoff};
-}
-async function dashboard() {
- const params={...filters,page:String(page)};
- if(!params.cutoff)delete params.cutoff;
- const [d,options]=await Promise.all([api('dashboard?'+query(params)),api('lots')]);
- const dates=renderFixturePeriod(d.period);
- const toolbar='<form class="filters" id="report-filter">'+input('dari','Awal kohor',dates.start,'date')+
-  input('sampai','Akhir kohor · eksklusif',dates.end,'date')+
-  input('cutoff','Cutoff · WIB',dates.cutoff,'datetime-local')+
-  choose('lot','Lot',[['','Semua lot'],...options.items.map(x=>[x.id,x.code])],filters.lot)+'<button type="submit" class="btn primary">Terapkan filter</button></form>';
- const captions=[['compost_g','Kompos ayakan'],['released_g','Rilis pertama'],['dispatched_g','Dikirim'],['received_g','Diterima'],['used_g','Pakai terverifikasi'],['residue_g','Residu proses']];
- const flow='<section class="hero"><div class="section-head"><div><h2>Aliran kompos tercatat</h2><p class="sub">Cutoff '+esc(when(d.period.cutoff))+'</p></div><small>Masuk eksternal <strong>'+mass(d.cards.external_g)+'</strong> · Fraksi internal <strong>'+
-  mass(d.cards.internal_g)+'</strong></small></div><div class="pipeline">'+captions.map(([key,name])=>'<div class="stage"><small>'+esc(name)+'</small><b>'+mass(d.cards[key])+'</b></div>').join('')+'</div></section>';
- const kpis='<section class="stack"><div><h2>Indikator operasional</h2><p class="sub">Basis pengukuran berbeda menurut indikator.</p></div><div class="grid">'+
-  d.kpis.map(k=>'<article class="card"><div class="kpi-title"><span>'+esc(k.key)+'</span>'+esc(k.title)+'</div><div class="kpi-value '+(k.value.length>10?'words':'')+'">'+esc(k.value)+'</div><small class="muted">'+
-  esc(k.numerator??'Belum ada biaya')+' / '+esc(k.denominator)+' '+esc(k.basis_unit)+'</small><details><summary>Basis</summary><p class="hint">'+
-  esc(k.basis+' · '+k.formula+' · '+k.coverage)+' · cutoff '+esc(when(d.period.cutoff))+'</p></details></article>').join('')+'</div></section>';
- const recap=panel('Rekap lot',table(['Lot','Selesai','Proses','Kompos','Mutu','Pelepasan','Keselamatan','Kirim','Terima','Pakai'],
-  d.recap.items.map(x=>[link('lot/'+x.id+'/riwayat',x.code),esc(when(x.finished_at)),badge(x.status),x.compost_g===null?'Belum final':mass(x.compost_g),
-   badge(x.quality),badge(x.release),badge(x.safety),mass(x.dispatched_g),mass(x.received_g),mass(x.used_g)]),[3,7,8,9])+pages(d.recap));
- let audit='';
- if(role('ADM')){
-  const result=await api('audit');
-  audit=panel('Audit aktivitas',table(['Waktu','Akun','Aksi','Hasil','Alasan'],
-   result.items.map(row=>[esc(when(row.occurred_at)),esc(row.actor||'—'),esc(row.action),esc(row.result),esc(row.reason||'—')])));
- }
- return heading('Ringkasan','Status pengolahan, pelepasan dan pemakaian kompos.')+'<div class="stack">'+toolbar+
-  (d.period.partial?alert('Periode parsial. Cutoff berada di dalam kohor.','warn'):'')+flow+
-  (filters.lot?'<p class="hint">Basis bahan eksternal dan fraksi internal tetap mencakup kohor material.</p>':'')+
-  kpis+recap+audit+'</div>';
-}
-
 const issue=(error)=>error.status===401?location.replace('/?expired=1'):root.innerHTML=heading(error.status===403?'Akses dibatasi':'Tampilan belum tersedia')+
   alert(error.message||'Terjadi gangguan saat memuat tampilan.','warn')+'<button type="button" class="btn retry-view">Coba lagi</button>';
 async function render({focus=true}={}){
@@ -58,17 +24,35 @@ async function render({focus=true}={}){
  if(location.hash==='#main'){root.focus();return;}
  const nextPath=[place,id,tab].join('/');
  if(activePath!==nextPath){page=1;activePath=nextPath;}
+ if(!$('#page-title'))root.innerHTML='<div class="page-skeleton" role="status">Memuat ruang kerja…<span aria-hidden="true"></span><span aria-hidden="true"></span></div>';
  document.querySelectorAll('[data-area]').forEach(n=>n.dataset.area===place?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current'));
  $('#breadcrumbs').textContent=areas[place]||'Ruang kerja';
  root.setAttribute('aria-busy','true');
  try{
-  const fn={ringkasan:()=>dashboard(),material:()=>materials(id,context),lot:()=>lots(id,tab,context),
+  const fn={ringkasan:()=>dashboard(filters,page),material:()=>materials(id,context),lot:()=>lots(id,tab,context),
             distribusi:()=>distribution(id,tab,context)}[place];
   const html=fn?await fn():heading('Halaman tidak tersedia');
   if(seq!==revision)return;
-  root.innerHTML=html;
-  bindCommands(root,render);
-  if(focus)$('#page-title')?.focus({preventScroll:true});
+  const current=root.querySelector('.lot-workbench');
+  const template=document.createElement('template');
+  template.innerHTML=html;
+  const next=template.content.querySelector('.lot-workbench');
+  const keepHeader=current&&next&&current.dataset.lot===next.dataset.lot&&
+   current.querySelector('.lot-identity').isEqualNode(next.querySelector('.lot-identity'));
+  if(keepHeader){
+   current.querySelector('.lot-section').replaceWith(next.querySelector('.lot-section'));
+   [...current.querySelectorAll('.tab')].forEach((link,i)=>{
+    if(next.querySelectorAll('.tab')[i]?.hasAttribute('aria-current'))link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+   });
+   bindCommands(current.querySelector('.lot-section'),render);
+   const panelTitle=current.querySelector('.lot-section h2');
+   if(focus&&panelTitle){panelTitle.tabIndex=-1;panelTitle.focus({preventScroll:true});}
+  }else{
+   root.replaceChildren(template.content);
+   bindCommands(root,render);
+   if(focus)$('#page-title')?.focus({preventScroll:true});
+  }
  }catch(error){if(seq===revision)issue(error);}
  finally{if(seq===revision)root.removeAttribute('aria-busy');}
 }
@@ -77,6 +61,7 @@ function keepValues(form){
  return {index,values:[...new FormData(form)],rows:form.querySelectorAll('.allocation-row').length};
 }
 root.addEventListener('click',e=>{
+ if(handleInspection(e))return;
  const retry=e.target.closest('.retry-view');
  if(retry){render();return;}
  const paging=e.target.closest('[data-page]');

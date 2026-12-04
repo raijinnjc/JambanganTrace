@@ -1,0 +1,69 @@
+import {esc, mass} from './common.js';
+
+export const flowStages = [
+ ['external_g','Masuk eksternal','Neto material eksternal berdasarkan tanggal timbang.'],
+ ['internal_g','Fraksi internal','Neto fraksi hasil sortir berdasarkan tanggal timbang. Material ini dapat tercatat lagi sebagai bagian dari induknya.'],
+ ['compost_g','Kompos ayakan','Massa kompos dari lot selesai dalam kohor.'],
+ ['released_g','Rilis pertama','Kapasitas beku pada persetujuan pertama dalam kohor rilis.'],
+ ['dispatched_g','Dikirim','Kirim sampai cutoff dari lot yang pertama kali dirilis dalam kohor.'],
+ ['received_g','Diterima','Jumlah terima efektif dalam kohor penerimaan.'],
+ ['used_g','Pakai terverifikasi','Jumlah pakai efektif sampai cutoff dari kohor penerimaan.'],
+ ['residue_g','Residu proses','Residu padat proses dari lot selesai dalam kohor.'],
+];
+
+export function materialFlow(cards, cut, format=mass){
+ const make=([key,name,description])=>{
+  const value=format(cards[key]);
+  return '<button type="button" class="flow-choice" data-flow-stage data-name="'+esc(name)+'" data-value="'+esc(value)+
+   '" data-basis="'+esc(description)+'" aria-pressed="'+(key==='used_g')+'"><span>'+esc(name)+'</span><b>'+esc(value)+'</b></button>';
+ };
+ return '<section class="flow-board" data-flow-board aria-label="Aliran kompos tercatat"><div class="flow-chart">'+
+  '<header><h2>Aliran kompos tercatat</h2><p class="sub">Cutoff '+esc(cut)+'</p></header><div><h3>Catatan bahan</h3><div class="flow-intake">'+
+  flowStages.slice(0,2).map(make).join('')+'</div></div><div><h3>Tahapan hilir</h3>'+
+  '<svg class="flow-network" viewBox="0 0 500 16" preserveAspectRatio="none" aria-hidden="true"><path d="M50 8H450M150 4V12M250 4V12M350 4V12" fill="none" stroke="currentColor" opacity=".53" vector-effect="non-scaling-stroke"/></svg>'+
+  '<div class="flow-chain">'+flowStages.slice(2,7).map(make).join('')+'</div></div></div><div class="flow-observation" data-flow-detail aria-live="polite" aria-atomic="true">'+
+  '<small>Pakai terverifikasi</small><strong>'+esc(format(cards.used_g))+'</strong><span class="flow-basis">'+esc(flowStages[6][2])+
+  '</span><small>Setiap tahap memakai basis sendiri. Diagram menunjukkan urutan, tanpa menyetarakan kohor.</small>'+
+  make(flowStages[7])+'</div></section>';
+}
+
+export function balanceGraphic(values){
+ if(values.gap_g==null)return '';
+ const inputs=[
+  ['Alokasi',Number(values.input_g)-Number(values.additive_g),'var(--green-600)'],
+  ['Tambahan',values.additive_g,'var(--sage-200)'],
+ ];
+ const outputs=[
+  ['Kompos ayakan',values.compost_g,'var(--forest-900)'],
+  ['Residu',values.residue_g,'var(--jt-ember)'],
+  ['Lainnya',values.other_output_g,'var(--navy-900)'],
+  ['Kehilangan terukur',values.measured_loss_g,'var(--control)'],
+ ];
+ const totals=rows=>rows.reduce((sum,[,value])=>sum+Number(value),0);
+ const max=Math.max(totals(inputs),totals(outputs),1);
+ const row=(title,parts)=>'<div><h3>'+title+'</h3><div class="mass-scale" aria-hidden="true">'+parts.map(([,v,color])=>
+  '<span style="width:'+Math.max(0,Number(v)/max*100)+'%;background:'+color+'"></span>').join('')+
+  '</div><div class="mass-key">'+parts.map(([label,value,c])=>'<span><i aria-hidden="true" style="--segment:'+c+'"></i>'+
+  esc(label)+' '+esc(mass(value))+'</span>').join('')+'</div></div>';
+ return '<section class="mass-chart" aria-label="Perbandingan massa satu lot">'+row('Input terukur',inputs)+
+  row('Hasil dan kehilangan',outputs)+'</section>';
+}
+
+const groups=[
+ ['Bahan dan proses', /material|alokasi|proses|lot selesai|hasil kerja|rekonsiliasi/i],
+ ['Mutu dan rilis', /mutu|sertifikasi|asesmen|pelepasan|tahan|recall|ulang/i],
+ ['Distribusi', /kirim|terima|selisih ditutup/i],
+ ['Pemakaian dan koreksi', /.*/],
+];
+export function traceGraph(events, formatDate){
+ const mapped=groups.map(()=>[]);
+ for(const row of events){
+  mapped[groups.findIndex(([,match])=>match.test(row.label))].push(row);
+ }
+ return '<div class="stage-graph">'+mapped.map((rows,index)=>'<section class="stage-lane"><h3>'+groups[index][0]+'</h3>'+
+  (rows.length?rows.map(row=>{
+   const items=[[row.role||'Peran tidak tercatat',row.code||''],['Kejadian',formatDate(row.event_at)],['Posting',formatDate(row.posted_at)]];
+   if(row.mass_g!=null)items.push(['Massa',mass(row.mass_g)]);
+   return '<button class="btn small" type="button" data-inspect="'+esc(JSON.stringify({title:row.label,items}))+'">'+esc(row.label)+'</button>';
+  }).join(''):'<p class="hint">Belum ada catatan yang tersedia.</p>')+'</section>').join('')+'</div>';
+}

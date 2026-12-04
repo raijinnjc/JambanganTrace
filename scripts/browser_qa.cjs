@@ -10,8 +10,8 @@ const url = new URL(base);
 assert.ok(['127.0.0.1', 'localhost'].includes(url.hostname), 'QA only accepts a loopback service');
 const out = path.resolve('.runtime/screenshots');
 
-async function openSession(browser, width, role) {
-    const context = await browser.newContext({ viewport: { width, height: 1040 } });
+async function openSession(browser, viewport, role) {
+    const context = await browser.newContext({ viewport });
     const page = await context.newPage();
     await page.goto(base);
     await page.getByRole('button', { name: 'Masuk', exact: true }).waitFor();
@@ -37,8 +37,8 @@ async function snapshot(page, width, name) {
     await page.screenshot({ path: path.join(out, width + '-' + name + '.png'), fullPage: true });
 }
 
-async function capture(browser, width, role, items) {
-    const { context, page } = await openSession(browser, width, role);
+async function capture(browser, viewport, role, items) {
+    const { context, page } = await openSession(browser, viewport, role);
     try {
         for (const [name, location, expected] of items) {
             const hash = typeof location === 'function' ? await location(page) : location;
@@ -46,7 +46,7 @@ async function capture(browser, width, role, items) {
                 await page.goto(new URL('#' + hash, url).href);
                 await page.getByRole('heading', { name: expected }).first().waitFor();
             }
-            await snapshot(page, width, name);
+            await snapshot(page, viewport.width, name);
         }
     } finally {
         await context.close();
@@ -70,16 +70,17 @@ const shipment = code => async page => 'distribusi/' + await shipmentId(page, co
     await fs.mkdir(out, { recursive: true });
     const browser = await chromium.launch(process.env.JT_CHROME_BINARY ? { executablePath: process.env.JT_CHROME_BINARY } : {});
     try {
-        for (const width of [1440, 768, 360]) {
-            await capture(browser, width, null, [['masuk', null, null]]);
-            await capture(browser, width, 'ADM', [['ringkasan', 'ringkasan', 'Indikator operasional']]);
-            await capture(browser, width, 'TER', [['material', 'material', 'Catatan material'], ['material-baru', 'material/baru', 'Draf material']]);
-            await capture(browser, width, 'OLH', [['lot', lot('L01', 'ikhtisar'), 'Ringkasan lot'], ['neraca', lot('L04','neraca'), 'Proses dan neraca']]);
-            await capture(browser, width, 'MUT', [['mutu', lot('L01', 'mutu'), 'Asesmen mutu']]);
-            await capture(browser, width, 'LEP', [['rilis', lot('L01', 'rilis'), 'Pelepasan kompos'],
+        for (const [width,height] of [[1440,900],[1920,1080],[768,1024],[390,844],[360,800]]) {
+            const viewport = {width,height};
+            await capture(browser, viewport, null, [['masuk', null, null]]);
+            await capture(browser, viewport, 'ADM', [['ringkasan', 'ringkasan', 'Indikator operasional']]);
+            await capture(browser, viewport, 'TER', [['material', 'material', 'Catatan material'], ['material-baru', 'material/baru', 'Draf material']]);
+            await capture(browser, viewport, 'OLH', [['lot', lot('L01', 'ikhtisar'), 'Ringkasan lot'], ['neraca', lot('L04','neraca'), 'Proses dan neraca']]);
+            await capture(browser, viewport, 'MUT', [['mutu', lot('L01', 'mutu'), 'Asesmen mutu']]);
+            await capture(browser, viewport, 'LEP', [['rilis', lot('L01', 'rilis'), 'Pelepasan kompos'],
                 ['keselamatan', lot('L01', 'aman'), 'Keselamatan lot'], ['koreksi', shipment('K01'), 'Koreksi']]);
-            await capture(browser, width, 'DIS', [['terima', shipment('K02'), 'Rekonsiliasi pengiriman']]);
-            await capture(browser, width, 'VER B', [['pemakaian', shipment('K01'), 'P01'], ['timeline', lot('L05','riwayat'), 'Riwayat ketertelusuran']]);
+            await capture(browser, viewport, 'DIS', [['terima', shipment('K02'), 'Rekonsiliasi pengiriman']]);
+            await capture(browser, viewport, 'VER B', [['pemakaian', shipment('K01'), 'P01'], ['timeline', lot('L05','riwayat'), 'Riwayat ketertelusuran']]);
             console.log('Screens checked at ' + width + ' px.');
         }
     } finally {
