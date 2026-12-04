@@ -1,0 +1,268 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jambangan Trace · Konsep A</title><style>*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}button,select{font:inherit;color:inherit}button{cursor:pointer}button:hover{border-color:var(--accent)}button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:3px}a{color:inherit}.wrap{width:min(100%,var(--max));padding-inline:clamp(16px,3.4vw,48px);margin-inline:auto}.mast{border-bottom:1px solid var(--line)}.mast>.wrap{display:flex;gap:16px;align-items:center;min-height:66px}.brand{display:inline-flex;gap:9px;align-items:center;font-weight:720;letter-spacing:-.035em}.brand svg{width:27px;height:27px;color:var(--accent)}.nav{display:flex;gap:3px;margin-inline:auto}.nav a{padding:8px 10px;color:var(--muted);border-radius:5px;text-decoration:none}.nav a:hover{color:var(--ink);background:var(--soft)}.demo{color:var(--muted);font:600 10px/1.3 ui-monospace,monospace;white-space:nowrap}.demo::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:7px}.filters{display:flex;align-items:end;gap:9px;flex-wrap:wrap}.filters label{display:grid;gap:4px;font-size:11px;color:var(--muted)}select{border:1px solid var(--line);border-radius:5px;background:var(--surface);padding:8px 29px 8px 10px;min-height:39px;max-width:100%;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 14px) 17px,calc(100% - 10px) 17px;background-size:4px 4px;background-repeat:no-repeat}h1,h2,h3,p{margin:0}h2{font-size:19px;letter-spacing:-.03em}h3{font-size:14px}.hint,small{color:var(--muted);font-size:12px}.eyebrow{font:650 11px/1.4 ui-monospace,monospace;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}.section-line{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px}.record-scroll{overflow:auto;border-block:1px solid var(--line)}table{width:100%;border-collapse:collapse;text-align:start;font-size:13px;min-width:500px}th,td{padding:10px 8px;border-bottom:1px solid var(--line)}th{font:620 11px/1.4 Inter,system-ui,sans-serif;color:var(--muted)}tr:last-child td{border-bottom:0}tbody tr:hover,tbody tr[data-selected]{background:var(--soft)}.record{border:0;background:none;text-decoration:underline;text-underline-offset:4px;padding:5px 0;font-weight:700}.empty{padding:16px 0;color:var(--muted)}.status{white-space:normal}.status.warning{color:var(--warning)}.status.good{color:var(--success)}.ledger{display:grid;min-width:0}.ledger button{display:grid;grid-template-columns:25px minmax(0,1fr) auto 14px;gap:8px;align-items:center;padding:8px 0;text-align:start;border:0;border-bottom:1px solid var(--line);background:none;min-height:40px}.ledger button:hover{background:var(--soft)}.ledger button span:first-child{color:var(--muted);font:600 11px ui-monospace,monospace}.ledger strong{text-align:end}.ledger i{font-style:normal;color:var(--muted)}.details-button{border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:8px 12px;min-height:39px}.drawer{position:fixed;inset:0 0 0 auto;margin:0;margin-inline-start:auto;width:min(100%,430px);max-width:none;height:100dvh;max-height:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:24px}.drawer::backdrop{background:#0a141388}.drawer header{display:flex;justify-content:space-between;align-items:center;gap:12px}.drawer h2{overflow-wrap:anywhere}.facts{margin:12px 0;display:grid}.facts div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.facts dt,.facts dd{margin:0;overflow-wrap:anywhere}.facts dt{color:var(--muted)}.facts dd{font-weight:650;text-align:end}.foot{margin-top:30px;padding-block:12px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}.skip{position:absolute;inset:6px auto auto 6px;transform:translateY(-200%);z-index:5;background:var(--surface);padding:8px}.skip:focus{transform:none}button[data-stage][aria-pressed=true]{border-color:var(--accent)}.cutoff{color:var(--muted);font-size:11px}.lot-list{display:flex;gap:4px;flex-wrap:wrap}.lot-list button{padding:6px 9px;background:none;border:1px solid var(--line);border-radius:5px;min-height:36px}.lot-list button[aria-pressed=true]{background:var(--soft);border-color:var(--accent)}.action-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.quality-note{font-size:11px;margin-top:8px;color:var(--muted)}
+@media(max-width:660px){.mast>.wrap{flex-wrap:wrap;gap:6px 10px;padding-block:9px}.nav{order:3;margin:0;width:fit-content}.nav a{padding:5px 8px}.mast .demo{margin-left:auto}.filters{gap:7px}.filters label{min-width:0}.filters select{font-size:12px}.ledger button{grid-template-columns:19px minmax(0,1fr) auto 10px}.ledger strong{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto;animation-duration:.001ms;transition-duration:.001ms}}
+
+:root{color-scheme:dark;--bg:#0b100e;--ink:#f2f5ee;--muted:#a4b4a8;--accent:#c2f39c;--focus:#d7ffbb;--surface:#141c16;--soft:#202c22;--line:#334136;--warning:#f1c183;--success:#c2f39c;--max:1580px}
+.a-intro{padding-block:clamp(24px,5.6vh,56px) 13px;display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}.a-intro h1{font-size:clamp(36px,6vw,96px);line-height:.92;letter-spacing:-.085em;font-weight:630;margin-top:8px}.a-intro .filters{padding-bottom:3px}.a-main{position:relative;border:1px solid var(--line);border-radius:10px;background-color:var(--surface);background-image:radial-gradient(#384b3b 1px,transparent 1px);background-size:18px 18px;padding:clamp(13px,2.4vw,32px);display:grid;grid-template-columns:minmax(0,1fr) minmax(155px,230px);gap:15px}.a-main header,.a-source{grid-column:1/-1}.a-main header{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.a-source{display:flex;gap:9px;flex-wrap:wrap}.a-source button{font-size:12px;text-align:start;min-height:37px;padding:5px 9px;background:var(--surface);border:1px solid var(--line);border-radius:5px}.a-source b{padding-left:6px;color:var(--accent)}.a-stages{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-content:center;gap:7px;min-width:0}.a-stages svg{grid-column:1/-1;width:100%;height:40px;color:var(--accent)}.a-stages button{border:1px solid var(--line);background:var(--surface);text-align:start;border-radius:6px;padding:7px;min-width:0;min-height:64px}.a-stages button span,.a-stages button b{display:block;overflow-wrap:anywhere}.a-stages button span{font-size:11px;color:var(--muted);margin-bottom:3px}.a-stages button b{font-size:clamp(16px,2.5vw,32px);letter-spacing:-.045em}.a-stages button[aria-pressed=true]{background:var(--soft)}.a-observe{border-inline-start:1px solid var(--line);padding-inline-start:14px;align-content:center;background:var(--surface)}.a-observe strong{display:block;color:var(--accent);font-size:clamp(25px,4vw,57px);letter-spacing:-.07em}.a-observe p{max-width:31ch;font-size:12px;color:var(--muted)}.a-work{display:grid;grid-template-columns:minmax(0,1.56fr) minmax(265px,.75fr);gap:clamp(14px,3vw,35px);margin-top:23px}.a-work section{min-width:0}.a-work h2{margin-bottom:9px}
+@media(max-width:850px){.a-work{grid-template-columns:1fr}.a-main{grid-template-columns:1fr}.a-observe{border-inline-start:0;border-top:1px solid var(--line);padding:12px 0 0}.a-observe p{max-width:45ch}}
+@media(max-width:550px){.a-stages{grid-template-columns:repeat(2,minmax(0,1fr))}.a-stages svg{display:none}.a-intro{padding-top:23px}}
+</style></head>
+<body data-concept="a"><a class="skip" href="#main">Lewati ke konten</a><div id="app"></div>
+<dialog class="drawer" id="drawer" aria-labelledby="drawer-title"><div id="drawer-content"></div></dialog>
+<script>const JT = {
+ label:'SESUAI PROFIL DEMO — BUKAN SERTIFIKASI MUTU',
+ roles:{ADM:'Administrator',TER:'Petugas Penerimaan',OLH:'Operator Proses',MUT:'Penelaah Mutu',LEP:'Pemberi Persetujuan',DIS:'Petugas Distribusi','VER A':'Verifikator A','VER B':'Verifikator B'},
+ materials:[
+ ['M-001','Eksternal','Campuran','SUM-01','Sortir',280,280,0,0,0],
+ ['M-002','Eksternal','Campuran','SUM-02','Sortir',50,50,0,0,0],
+ ['M-003','Eksternal','Campuran','SUM-03','Sortir',60,60,0,0,0],
+ ['M-004','Eksternal','Campuran','SUM-04','Sortir',25,25,0,0,0],
+ ['F-001','Fraksi','Sisa makanan hasil sortir','M-001','Kompos konvensional',100,100,0,0,0],
+ ['F-002','Fraksi','Sisa makanan hasil sortir','','Kompos konvensional',60,60,0,0,0],
+ ['F-003','Fraksi','Sisa makanan hasil sortir','M-002','Kompos konvensional',40,40,0,0,0],
+ ['F-004','Fraksi','Sisa makanan hasil sortir','M-003','Kompos konvensional',60,60,0,0,0],
+ ['F-005','Fraksi','Sisa makanan hasil sortir','','Kompos konvensional',100,100,0,0,0],
+ ['F-006','Fraksi','Sisa makanan hasil sortir','M-004','Kompos konvensional',20,20,0,0,0]],
+ lots:[
+ {id:'L01',date:'2026-01-05',phase:'Selesai',inputs:[['F-001',100],['F-002',60]],comp:80,res:20,loss:60,quality:'Sesuai',release:'Disetujui',cap:80,ship:70,rec:66,use:50,p1:3},
+ {id:'L02',date:'2026-01-05',phase:'Selesai',inputs:[['F-003',40]],comp:20,res:5,loss:15,quality:'Bukti tidak lengkap',release:'Belum dirilis',cap:0,ship:0,rec:0,use:0},
+ {id:'L03',date:'2026-01-05',phase:'Selesai',inputs:[['F-004',60]],comp:30,res:10,loss:20,quality:'Tidak sesuai',release:'Ditolak',cap:0,ship:0,rec:0,use:0,p1:5},
+ {id:'L04',date:'',phase:'Rekonsiliasi tertunda',inputs:[['F-005',100]],comp:55,res:20,loss:0,quality:'Belum diuji',release:'Belum dirilis',cap:0,ship:0,rec:0,use:0},
+ {id:'L05',date:'2026-01-05',phase:'Selesai',inputs:[['F-006',20]],comp:10,res:2,loss:8,quality:'Sesuai',release:'Disetujui',cap:10,ship:10,rec:10,use:10,p1:3}],
+ shipments:[
+ {id:'K01',lot:'L01',recipient:'Kebun Demo Utara',sent:60,receipts:[{id:'T01',mass:40,claims:[{id:'P01',mass:35,owner:'VER A',status:'Terverifikasi'}]},{id:'T02',mass:20,claims:[{id:'P02',mass:15,owner:'VER A',status:'Terverifikasi'}]}]},
+ {id:'K02',lot:'L01',recipient:'Kelompok Demo Selatan',sent:10,receipts:[{id:'T03',mass:6,claims:[{id:'P03',mass:6,owner:'VER A',status:'Menunggu bukti'}]}]},
+ {id:'K03',lot:'L05',recipient:'Kebun Demo Timur',sent:10,receipts:[{id:'T04',mass:10,claims:[{id:'P04',mass:10,owner:'VER A',status:'Terverifikasi'}]}]}],
+ metrics:[
+ ['A','Kelengkapan ketertelusuran bahan','Lot selesai dengan kompos positif','Lot dengan semua asal dan catatan proses lengkap ÷ lot selesai berkompos'],
+ ['B','Verifikasi ujung ke ujung','Lot selesai dengan kompos positif','Lot dengan seluruh rantai dan massa selesai diverifikasi ÷ lot selesai berkompos'],
+ ['C','Verifikasi mutu efektif','Lot selesai dengan kompos positif','Lot dengan hasil final efektif dan bukti sah ÷ lot selesai berkompos'],
+ ['D','Kesesuaian profil demo','Lot dengan putusan mutu final','Lot dengan hasil final terakhir Sesuai ÷ lot dengan hasil final'],
+ ['E','Tingkat distribusi','Lot dirilis pertama kali dalam kohor','Massa kirim sah ÷ massa dengan persetujuan rilis pertama'],
+ ['F','Tingkat pemakaian aktual','Penerimaan dalam kohor','Massa pakai terverifikasi efektif ÷ massa terima efektif'],
+ ['G','Tingkat residu proses','Lot selesai dengan pasangan massa lengkap','Residu padat terukur ÷ input proses terukur'],
+ ['H','Biaya operasi per kg sesuai dan dipakai','Seluruh lot selesai dan biaya lengkap','Biaya relevan kohor ÷ kg sesuai dan dipakai terverifikasi']]
+};
+const app=document.querySelector('#app');
+const mode=document.body.dataset.concept;
+const state={period:'jan',lot:'',inspected:'L01',stage:6,record:'',panel:'lot'};
+const dates={jan:['Januari 2026','1 Feb 2026, 00.00 WIB'],feb:['Februari 2026','1 Mar 2026, 00.00 WIB']};
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=new Intl.NumberFormat('id-ID',{maximumFractionDigits:3});
+const pct=new Intl.NumberFormat('id-ID',{maximumFractionDigits:2,minimumFractionDigits:2});
+const kg=x=>x==null?'—':fmt.format(x)+' kg';
+const sum=(rows,f)=>rows.reduce((a,r)=>a+f(r),0);
+const getMat=id=>JT.materials.find(row=>row[0]===id);
+const sentFor=id=>JT.shipments.filter(s=>s.lot===id);
+const shipments=rows=>rows.flatMap(l=>sentFor(l.id));
+const claims=rows=>rows.flatMap(s=>s.receipts.flatMap(r=>r.claims));
+const outcome=c=>c.status==='Terverifikasi';
+const input=l=>sum(l.inputs,x=>x[1]);
+const makeCounts=l=>{const sent=sentFor(l.id);return [sum(sent,s=>s.sent),sum(sent,s=>sum(s.receipts,r=>r.mass)),sum(claims(sent).filter(outcome),c=>c.mass)]};
+const stages=[
+ ['Masuk eksternal','Neto berdasarkan tanggal timbang.'],
+ ['Fraksi internal','Bahan hasil sortir pada kohor timbang.'],
+ ['Kompos ayakan','Keluaran dari lot selesai dalam kohor proses.'],
+ ['Rilis pertama','Kapasitas beku pada persetujuan pertama dalam kohor rilis.'],
+ ['Dikirim','Dikirim dari kohor rilis pertama hingga cutoff.'],
+ ['Diterima','Massa dari kohor penerimaan.'],
+ ['Pakai terverifikasi','Massa pakai efektif dari kohor penerimaan.'],
+ ['Residu proses','Residu padat dari lot selesai dalam kohor proses.'],
+];
+function metrics(){
+ const jan=state.period==='jan';
+ const lots=jan?JT.lots.filter(l=>!state.lot||l.id===state.lot):[];
+ const finished=lots.filter(l=>l.phase==='Selesai');
+ const eligible=finished.filter(l=>l.comp>0);
+ const traced=eligible.filter(l=>l.inputs.every(([id])=>getMat(getMat(id)?.[3])?.[3]));
+ const finals=eligible.filter(l=>['Sesuai','Tidak sesuai'].includes(l.quality));
+ const pass=finals.filter(l=>l.quality==='Sesuai');
+ const chain=traced.filter(l=>l.cap===l.comp&&makeCounts(l).every(n=>n===l.comp));
+ const [sent,received,used]=[0,1,2].map(i=>sum(lots,l=>makeCounts(l)[i]));
+ const intake=['Eksternal','Fraksi'].map(typ=>jan?sum(JT.materials.filter(x=>x[1]===typ),x=>x[5]):0);
+ const capacity=sum(finished,l=>l.cap), residues=sum(finished,l=>l.res), compost=sum(finished,l=>l.comp);
+ const cards=[...intake,compost,capacity,sent,received,used,residues];
+ const ratios=[
+ [traced.length,eligible.length],[chain.length,eligible.length],[finals.length,eligible.length],[pass.length,finals.length],
+ [sent,capacity],[used,received],[residues,sum(finished,input)],[null,used],
+ ];
+ return {lots,cards,ratios,cut:dates[state.period][1],period:dates[state.period][0]};
+}
+function brand(){
+ return '<span class="brand"><svg viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M3 7h6l5 8h3l5-8h5M3 23h6l5-8m3 0 5 8h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15" cy="15" r="2" fill="currentColor"/></svg>Jambangan Trace</span>';
+}
+function mast(){
+ const nav=mode==='c'?[['canvas','Jejak lot'],['records','Rekam lot'],['indicators','Indikator']]:[['report','Ringkasan'],['records','Rekam lot'],['indicators','Indikator']];
+ return '<header class="mast"><div class="wrap">'+brand()+'<nav class="nav" aria-label="Navigasi dashboard">'+nav.map(([anchor,text])=>'<a href="#'+anchor+'">'+text+'</a>').join('')+'</nav><span class="demo">DATA SINTETIS</span></div></header>';
+}
+function filters(){
+ return '<div class="filters"><label>Periode<select name="period">'+Object.entries(dates).map(([k,[name]])=>
+  '<option value="'+k+'" '+(state.period===k?'selected':'')+'>'+name+'</option>').join('')+'</select></label>'+
+  '<label>Saring lot<select name="lot"><option value="">Semua lot</option>'+JT.lots.map(l=>'<option value="'+l.id+'" '+(state.lot===l.id?'selected':'')+'>'+l.id+'</option>').join('')+'</select></label></div>';
+}
+function metricValue(m,i){
+ const [n,d]=m.ratios[i];return i===7?'Data belum tersedia':d?pct.format(n/d*100)+'%':'N/A';
+}
+function indicatorList(m){
+ return '<div class="ledger">'+JT.metrics.map(([key,title],i)=>'<button type="button" data-metric="'+i+'"><span>'+key+'</span><span>'+title+'</span><strong>'+
+  metricValue(m,i)+'</strong><i aria-hidden="true">↗</i></button>').join('')+'</div>';
+}
+function status(l){
+ if(l.phase==='Rekonsiliasi tertunda')return ['Selisih neraca','warning'];
+ if(l.quality==='Tidak sesuai')return ['Mutu tidak sesuai','warning'];
+ if(l.quality==='Bukti tidak lengkap')return ['Bukti belum lengkap','warning'];
+ if(l.cap&&l.rec<l.ship)return ['Terima sebagian','warning'];
+ if(l.comp===l.use)return ['Pakai terverifikasi','good'];
+ return [l.phase,''];
+}
+function records(m, title='Rekam lot'){
+ return '<section id="records"><div class="section-line"><h2>'+title+'</h2><small>'+m.lots.length+' lot · cutoff '+esc(m.cut)+'</small></div>'+
+  (m.lots.length?'<div class="record-scroll" tabindex="0" role="region" aria-label="Rekam lot"><table><thead><tr>'+
+  ['Lot','Proses','Keadaan','Kompos','Terima','Pakai sah'].map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+
+  m.lots.map(l=>{const [label,tag]=status(l);const [,received,used]=makeCounts(l);return '<tr '+(l.id===state.inspected&&mode==='c'?'data-selected':'')+
+   '><td><button type="button" class="record" data-lot="'+l.id+'">'+l.id+'</button></td><td>'+esc(l.phase)+'</td><td class="status '+tag+'">'+
+   esc(label)+'</td><td>'+kg(l.phase==='Selesai'?l.comp:null)+'</td><td>'+kg(received)+'</td><td>'+kg(used)+'</td></tr>';}).join('')+
+  '</tbody></table></div>':'<p class="empty">Tidak ada rekaman lot pada periode ini.</p>')+'</section>';
+}
+function stageButtons(m, ids, cls=''){
+ return ids.map(i=>'<button class="'+cls+'" type="button" data-stage="'+i+'" aria-pressed="'+(state.stage===i)+'"><span>'+
+  stages[i][0]+'</span><b>'+kg(m.cards[i])+'</b></button>').join('');
+}
+function reportPeriod(m){
+ return '<p class="cutoff">'+esc(m.period)+' · Cutoff '+esc(m.cut)+'</p>';
+}
+const wiresA='<svg viewBox="0 0 700 40" preserveAspectRatio="none" aria-hidden="true"><path d="M70 32h100l40-24h100l40 24h100l40-24h100l40 24" stroke="currentColor" stroke-width="1.4" vector-effect="non-scaling-stroke" opacity=".65" fill="none"/><g fill="currentColor"><circle cx="70" cy="32" r="3"/><circle cx="210" cy="8" r="3"/><circle cx="350" cy="32" r="3"/><circle cx="490" cy="8" r="3"/><circle cx="630" cy="32" r="3"/></g></svg>';
+function experienceA(m){
+ return '<div class="a-intro" id="report"><div><p class="eyebrow">Ringkasan</p><h1>Jejak operasional.</h1></div>'+filters()+'</div>'+
+ '<section class="a-main"><header><div><h2>Aliran kompos</h2>'+reportPeriod(m)+'</div><p class="cutoff">Basis tiap tahap berbeda</p></header>'+
+ '<div class="a-source" aria-label="Bahan dan residu">'+stageButtons(m,[0,1,7])+'</div>'+
+ '<div class="a-stages">'+wiresA+stageButtons(m,[2,3,4,5,6])+'</div>'+
+ '<div class="a-observe" aria-live="polite" data-observe>'+observeMarkup(m)+'</div></section>'+
+ '<div class="a-work">'+records(m)+'<section id="indicators"><h2>Indikator operasional</h2>'+indicatorList(m)+'</section></div>';
+}
+function observeMarkup(m){
+ const [title,basis]=stages[state.stage];
+ return '<small>'+title+'</small><strong>'+kg(m.cards[state.stage])+'</strong><p>'+basis+'</p>';
+}
+function experienceB(m){
+ const received=m.cards[5], used=m.cards[6], ratio=received?used/received*100:0;
+ return '<div class="b-page"><div class="b-title" id="report"><p class="eyebrow">Ringkasan</p><h1>Dari bahan<br>ke bukti.</h1>'+reportPeriod(m)+filters()+
+ '<div class="b-read"><div><p class="eyebrow">Pakai terverifikasi</p><strong class="b-stat">'+kg(used)+'</strong></div><small>'+kg(received-used)+' dari '+kg(received)+
+ ' yang diterima belum terverifikasi.</small><div class="b-bar" aria-hidden="true"><span style="width:'+ratio+'%"></span></div></div>'+
+ '<div class="b-stage-grid" aria-label="Tahap material">'+stageButtons(m,[0,1,2,3,4,5,6,7])+'</div><div class="b-stage-inspect" aria-live="polite" data-observe>'+observeText(m)+'</div></div>'+
+ '<section class="b-ledger" id="indicators"><h2>Buku indikator</h2><p class="hint">Buka indikator untuk melihat pembilang, penyebut dan cutoff.</p>'+indicatorList(m)+'</section>'+
+ '<div class="b-recap">'+records(m,'Catatan lot')+'</div></div>';
+}
+function observeText(m){return '<strong>'+stages[state.stage][0]+' · '+kg(m.cards[state.stage])+'</strong><br>'+stages[state.stage][1]}
+function factList(rows){
+ return '<dl class="facts">'+rows.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>';
+}
+function graphRecords(lot){
+ const [sent,received,used]=makeCounts(lot), kirim=sentFor(lot.id), terima=kirim.flatMap(k=>k.receipts), pakai=claims(kirim).filter(outcome);
+ return [
+ ['input','Material',lot.inputs.length+' fraksi',lot.inputs.map(([id,m])=>[id,kg(m)+' · '+(getMat(id)?.[3]||'Induk belum diketahui')])],
+ ['process','Proses',lot.id, [['Input',kg(input(lot))],['Kompos ayakan',lot.phase==='Selesai'?kg(lot.comp):'Belum final'],['Residu tercatat',kg(lot.res)],['Keadaan',lot.phase]]],
+ ['quality','Mutu',lot.quality,[['Asesmen',lot.quality],...(lot.quality==='Sesuai'?[['Keterangan',JT.label]]:[])]],
+ ['release','Rilis',lot.release,[['Keputusan',lot.release],['Kapasitas pertama',kg(lot.cap)]]],
+ ['dispatch','Distribusi',kg(sent),[['Terima efektif',kg(received)],...kirim.map(k=>[k.id,kg(k.sent)+' · '+k.recipient]),...terima.map(r=>[r.id,kg(r.mass)])]],
+ ['usage','Pemakaian',kg(used),[['Terpakai terverifikasi',kg(used)],...pakai.map(c=>[c.id,kg(c.mass)])]],
+ ];
+}
+function wired(lot){
+ const [sent,,used]=makeCounts(lot);
+ const available=[true,true,!!lot.p1||lot.quality==='Bukti tidak lengkap',!!lot.cap||lot.release==='Ditolak',sent>0,used>0];
+ const points=[50,150,250,350,450,550], heights=[39,13,39,13,39,13];
+ return '<svg class="c-wires" viewBox="0 0 600 55" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8">'+
+ points.slice(0,-1).map((x,i)=>available[i]&&available[i+1]?'<path vector-effect="non-scaling-stroke" d="M'+x+' '+heights[i]+' C'+(x+31)+' '+heights[i]+' '+(x+69)+' '+heights[i+1]+' '+points[i+1]+' '+heights[i+1]+'"/>':'').join('')+
+ '</g><g fill="currentColor">'+points.map((x,i)=>available[i]?'<circle cx="'+x+'" cy="' +heights[i]+'" r="4"/>':'').join('')+'</g></svg>';
+}
+function currentLot(m){return m.lots.find(x=>x.id===state.inspected)||m.lots[0]}
+function inspector(m){
+ const l=currentLot(m);
+ if(state.panel==='stage')return '<p class="eyebrow">Kohor laporan</p><h3>'+stages[state.stage][0]+'</h3>'+factList([['Massa',kg(m.cards[state.stage])],['Cutoff',m.cut]])+'<p class="hint">'+
+  stages[state.stage][1]+'</p>'+(l?'<div class="action-row"><button type="button" class="details-button" data-lot="'+l.id+'">Kembali ke '+l.id+'</button></div>':'');
+ if(!l)return '<h3>Tidak ada lot untuk diperiksa</h3><p class="hint">Pilih Januari untuk melihat fixture historis.</p>';
+ const node=graphRecords(l).find(([key])=>key===state.record);
+ if(!node)return '<p class="eyebrow">Jejak lot</p><h3>'+l.id+' · '+esc(l.phase)+'</h3>'+
+  factList([['Fraksi',l.inputs.length],['Mutu',l.quality],['Rilis',l.release],['Pakai terverifikasi',kg(makeCounts(l)[2])]])+
+  (l.quality==='Sesuai'?'<p class="quality-note">'+JT.label+'</p>':'');
+ return '<p class="eyebrow">'+l.id+' · '+node[1]+'</p><h3>'+esc(node[2])+'</h3>'+factList(node[3]);
+}
+function canvas(m){
+ const l=currentLot(m);
+ const tabs=m.lots.map(x=>'<button type="button" data-lot="'+x.id+'" aria-pressed="'+(l?.id===x.id)+'">'+x.id+'</button>').join('');
+ const diagram=l?'<div class="c-diagram">'+wired(l)+graphRecords(l).map(([key,name,value])=>'<button type="button" class="c-node" data-record="'+key+
+  '" aria-pressed="'+(state.record===key&&state.panel==='lot')+'"><span>'+esc(name)+'</span><b>'+esc(value)+'</b></button>').join('')+'</div>':
+  '<p class="empty">Tidak ada rekaman pada periode ini.</p>';
+ const totals='<div class="c-local">'+[2,5,6].map(i=>'<button type="button" data-stage="'+i+'" aria-pressed="'+(state.panel==='stage'&&state.stage===i)+'"><span>'+
+  stages[i][0]+'</span><b>'+kg(m.cards[i])+'</b></button>').join('')+'</div>';
+ return '<div class="c-title" id="report"><div><h1>Jejak lot</h1>'+reportPeriod(m)+'</div>'+filters()+'</div>'+
+  '<div class="c-shell" id="canvas"><section class="c-board"><div class="c-boardbar"><h2>Rantai ketertelusuran</h2><div class="lot-list">'+tabs+'</div></div>'+
+  diagram+totals+'<div class="c-node-list" aria-label="Catatan kohor tambahan">'+[0,1,3,4,7].map(i=>'<button type="button" data-stage="'+i+
+  '" aria-pressed="'+(state.panel==='stage'&&state.stage===i)+'">'+stages[i][0]+' · '+kg(m.cards[i])+'</button>').join('')+
+  '</div>'+(l?.quality==='Sesuai'?'<p class="quality-note">'+JT.label+'</p>':'')+'</section><aside class="c-inspector" aria-live="polite" data-observe>'+inspector(m)+'</aside></div>'+
+  '<div class="c-below">'+records(m)+'<section id="indicators"><h2>Indikator</h2>'+indicatorList(m)+'</section></div>';
+}
+function render(){
+ const m=metrics();const focused=document.activeElement?.name;
+ app.innerHTML=mast()+'<main id="main" tabindex="-1" class="wrap">'+({a:experienceA,b:experienceB,c:canvas}[mode])(m)+
+  '<footer class="foot">Fixture historis Januari 2026 · Rekaman sintetis</footer></main>';
+ if(focused)app.querySelector('[name="'+focused+'"]')?.focus({preventScroll:true});
+}
+const dialog=document.querySelector('#drawer'), content=document.querySelector('#drawer-content');
+function openDrawer(title,caption,rows){
+ content.innerHTML='<header><h2 id="drawer-title">'+esc(title)+'</h2><form method="dialog"><button type="submit" class="details-button" autofocus>Tutup</button></form></header>'+
+  '<p class="hint">'+esc(caption)+'</p>'+factList(rows);
+ if(!dialog.open)dialog.showModal();
+ if(dialog.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches) dialog.animate([{opacity:0,transform:'translateX(12px)'},{opacity:1,transform:'translateX(0)'}],{duration:230,easing:'cubic-bezier(.16,1,.3,1)'});
+}
+function updateStage(m){
+ const region=app.querySelector('[data-observe]');
+ for(const node of app.querySelectorAll('[data-stage]'))node.setAttribute('aria-pressed',String(Number(node.dataset.stage)===state.stage));
+ if(mode==='c'){
+  for(const node of app.querySelectorAll('[data-record]'))node.setAttribute('aria-pressed','false');
+  region.innerHTML=inspector(m);
+ }else region.innerHTML=mode==='a'?observeMarkup(m):observeText(m);
+}
+app.addEventListener('change',e=>{
+ if(!['lot','period'].includes(e.target.name))return;
+ state[e.target.name]=e.target.value;
+ if(e.target.name==='lot'&&e.target.value)state.inspected=e.target.value;
+ state.panel='lot';state.record='';render();
+});
+app.addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(!b)return;
+ const m=metrics();
+ if(b.dataset.stage!==undefined){
+  state.stage=Number(b.dataset.stage);state.panel='stage';updateStage(m);return;
+ }
+ if(b.dataset.metric!==undefined){
+  const i=Number(b.dataset.metric), [key,title,basis,formula]=JT.metrics[i], [n,d]=m.ratios[i], mass=i>=4;
+  openDrawer(key+' · '+title,formula,[['Hasil',metricValue(m,i)],['Pembilang',n==null?'Data biaya belum tersedia':mass?kg(n):n+' lot'],
+   ['Penyebut',mass?kg(d):d+' lot'],['Basis',basis],['Cutoff',m.cut]]);
+  return;
+ }
+ if(b.dataset.lot){
+  const l=m.lots.find(l=>l.id===b.dataset.lot);if(!l)return;
+  state.inspected=l.id;state.panel='lot';state.record='';
+  if(mode==='c'){
+   render();document.querySelector('#canvas .lot-list button[aria-pressed=true]')?.focus({preventScroll:true});
+  }else openDrawer('Lot '+l.id,l.phase,graphRecords(l).flatMap(([,name,value,items])=>[[name,value],...items]));
+  return;
+ }
+ if(b.dataset.record&&mode==='c'){
+  state.record=b.dataset.record;state.panel='lot';
+  for(const node of app.querySelectorAll('[data-record]'))node.setAttribute('aria-pressed',String(node===b));
+  for(const node of app.querySelectorAll('[data-stage]'))node.setAttribute('aria-pressed','false');
+  app.querySelector('[data-observe]').innerHTML=inspector(m);
+ }
+});
+render();
+
+const computed=getComputedStyle(document.documentElement);
+const unresolvedTokens=['--accent', '--bg', '--focus', '--ink', '--line', '--max', '--muted', '--soft', '--success', '--surface', '--warning'].filter(token=>!computed.getPropertyValue(token).trim());
+if(unresolvedTokens.length) throw new Error('Token CSS belum terdefinisi: '+unresolvedTokens.join(', '));
+document.documentElement.dataset.cssTokens='resolved';
+</script></body></html>

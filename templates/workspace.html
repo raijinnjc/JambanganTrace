@@ -13,27 +13,27 @@
 <link rel="stylesheet" href="{% static 'trace/entrance.css' %}">
 <link rel="stylesheet" href="{% static 'trace/operations.css' %}">
 <link rel="stylesheet" href="{% static 'trace/motion.css' %}">
+<link rel="stylesheet" href="{% static 'trace/concept-a.css' %}">
+<link rel="stylesheet" href="{% static 'trace/concept-a-app.css' %}">
+<link rel="stylesheet" href="{% static 'trace/motion-controller.css' %}">
+<link rel="icon" href="{% static 'trace/brand/favicon.svg' %}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{% static 'trace/brand/app-icon.svg' %}">
 <script type="module" src="{% static 'trace/boot.js' %}"></script>
 </head>
-<body>
+<body class="app-shell">
 <a class="skip" href="#main">Lewati ke konten</a>
 {% if account %}
-  <div class="shell" id="workspace">
-    {% include "sidebar.html" %}
-    <div>
-      <header class="top">
-        <div class="crumb"><span class="mobile-brand">Jambangan Trace</span><strong id="breadcrumbs">Ruang kerja</strong></div>
-        <div class="top-right"><span class="tag">DEMO · DATA SINTETIS</span><strong>{{ account.alias }}</strong><button id="end-session" type="button" class="btn small quiet">Keluar</button></div>
-      </header>
-      <main id="main" class="main" tabindex="-1"><p role="status">Memuat ruang kerja…</p></main>
-    </div>
+  <div class="workspace-view" id="workspace">
+    {% include "masthead.html" %}
+    <main id="main" class="wrap" tabindex="-1"><p role="status">Memuat ruang kerja…</p></main>
+    <footer class="wrap"><p class="foot">Prototipe demonstrasi · Menggunakan data sintetis.</p></footer>
   </div>
 {% else %}
   <main id="main" class="entrance" tabindex="-1">
-    <header class="entrance-top">{% include "brand.html" %}<span class="tag">DEMO · DATA SINTETIS</span></header>
+    <header class="entrance-top">{% include "brand.html" %}</header>
     <div class="entrance-grid">
       <section class="access-card stack">
-        <div><h2>Masuk ke ruang kerja</h2><p class="login-instruction">Gunakan akun demo yang telah disiapkan.</p></div>
+        <div><h2>Masuk ke ruang kerja</h2><p class="login-instruction">Gunakan akun demo yang telah disiapkan. Ruang kerja ini menggunakan data sintetis.</p></div>
         {% if session_expired %}<div class="alert warn">Sesi berakhir. Silakan masuk kembali.</div>{% endif %}
         <form id="login" class="stack">
           <label>Alias akun<input name="alias" autocomplete="username" required maxlength="64"></label>
@@ -53,7 +53,7 @@
 {% endif %}
 {{ account|json_script:"principal" }}
 <div id="notice" class="notice" role="status" aria-live="polite"></div>
-<dialog id="context-drawer" class="context-drawer" aria-labelledby="context-title"><div class="stack" id="context-content"></div></dialog>
+<dialog id="context-drawer" class="drawer" aria-labelledby="context-title"><div class="stack" id="context-content"></div></dialog>
 <dialog id="confirm-box" aria-labelledby="confirm-title"><div id="confirm-content"></div></dialog>
 <noscript>Aktifkan JavaScript untuk memakai ruang kerja.</noscript>
 </body>

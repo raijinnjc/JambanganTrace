@@ -1,13 +1,14 @@
 import {$,actor,api,alert,heading,input,toast} from './common.js';
 import {dashboard} from './dashboard.js';
-import {handleInspection} from './interaction.js';
+import {revealChange} from './motion-controller.js';
+import {handleInspection,selectFlowStage} from './interaction.js';
 import {bindCommands} from './forms.js';
 import {materials,lots} from './upstream.js';
 import {distribution} from './downstream.js';
 
-const areas={ringkasan:'Ringkasan',material:'Material',lot:'Lot',distribusi:'Distribusi dan Pemakaian'};
 let page=1, search='', revision=0, activePath='', filters={dari:'2026-01-01',sampai:'2026-02-01',cutoff:'',lot:''};
 const root=$('#main');
+let reportRequest, hasEntered=false;
 $('.skip').addEventListener('click',event=>{event.preventDefault();root.focus();});
 const context = {
  get page(){return page;},get search(){return search;},
@@ -18,6 +19,7 @@ const context = {
 const issue=(error)=>error.status===401?location.replace('/?expired=1'):root.innerHTML=heading(error.status===403?'Akses dibatasi':'Tampilan belum tersedia')+
   alert(error.message||'Terjadi gangguan saat memuat tampilan.','warn')+'<button type="button" class="btn retry-view">Coba lagi</button>';
 async function render({focus=true}={}){
+ reportRequest?.abort();
  const seq=++revision;
  const [area='ringkasan', id='', tab='']=location.hash.slice(1).split('/');
  const place=area||'ringkasan';
@@ -26,10 +28,13 @@ async function render({focus=true}={}){
  if(activePath!==nextPath){page=1;activePath=nextPath;}
  if(!$('#page-title'))root.innerHTML='<div class="page-skeleton" role="status">Memuat ruang kerja…<span aria-hidden="true"></span><span aria-hidden="true"></span></div>';
  document.querySelectorAll('[data-area]').forEach(n=>n.dataset.area===place?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current'));
- $('#breadcrumbs').textContent=areas[place]||'Ruang kerja';
+ root.classList.toggle('page-body',place!=='ringkasan');
  root.setAttribute('aria-busy','true');
  try{
-  const fn={ringkasan:()=>dashboard(filters,page),material:()=>materials(id,context),lot:()=>lots(id,tab,context),
+  const oldReport=root.querySelector('.concept-a-report');
+  if(place==='ringkasan')reportRequest=new AbortController();
+  const selected=Number(oldReport?.querySelector('[data-flow-stage][aria-pressed=true]')?.dataset.stageId??6);
+  const fn={ringkasan:()=>dashboard(filters,page,{signal:reportRequest.signal,selected}),material:()=>materials(id,context),lot:()=>lots(id,tab,context),
             distribusi:()=>distribution(id,tab,context)}[place];
   const html=fn?await fn():heading('Halaman tidak tersedia');
   if(seq!==revision)return;
@@ -37,6 +42,34 @@ async function render({focus=true}={}){
   const template=document.createElement('template');
   template.innerHTML=html;
   const next=template.content.querySelector('.lot-workbench');
+  const nextReport=template.content.querySelector('.concept-a-report');
+  if(oldReport&&nextReport){
+   oldReport.querySelector('.report-error').textContent='';
+   const latestSelected=oldReport.querySelector('[data-flow-stage][aria-pressed=true]')?.dataset.stageId;
+   const targetStage=[...nextReport.querySelectorAll('[data-flow-stage]')].find(node=>node.dataset.stageId===latestSelected);
+   if(targetStage&&latestSelected!==String(selected))selectFlowStage(targetStage,{animate:false});
+   for(const part of nextReport.querySelectorAll('[data-report-part]')){
+    const old=oldReport.querySelector('[data-report-part="'+part.dataset.reportPart+'"]');
+    if(old?.isEqualNode(part))continue;
+    const active=old?.contains(document.activeElement)?document.activeElement:null;
+    old?.replaceWith(part);
+    if(active?.dataset.page)part.querySelector('[data-page]:not([disabled])')?.focus({preventScroll:true});
+    if(active?.dataset.stageId){
+     const replacement=[...part.querySelectorAll('[data-stage-id]')].find(node=>node.dataset.stageId===active.dataset.stageId);
+     replacement?.focus({preventScroll:true});
+    }
+    revealChange(part);
+   }
+   return;
+  }
+  if(nextReport&&!hasEntered){
+   hasEntered=true;
+   const parts=['.a-intro>div','.filters','.a-main','#records','#indicators'];
+   parts.forEach((selector,index)=>{
+    const node=nextReport.querySelector(selector);
+    node.dataset.enter='';node.style.setProperty('--order',index+1);
+   });
+  }
   const keepHeader=current&&next&&current.dataset.lot===next.dataset.lot&&
    current.querySelector('.lot-identity').isEqualNode(next.querySelector('.lot-identity'));
   if(keepHeader){
@@ -53,7 +86,12 @@ async function render({focus=true}={}){
    bindCommands(root,render);
    if(focus)$('#page-title')?.focus({preventScroll:true});
   }
- }catch(error){if(seq===revision)issue(error);}
+ }catch(error){
+  if(seq!==revision||error.name==='AbortError')return;
+  const reportError=root.querySelector('.report-error');
+  if(place==='ringkasan'&&reportError&&error.status!==401)reportError.textContent=error.message||'Laporan belum dapat dimuat.';
+  else issue(error);
+ }
  finally{if(seq===revision)root.removeAttribute('aria-busy');}
 }
 function keepValues(form){
@@ -103,7 +141,7 @@ root.addEventListener('submit',e=>{
   e.preventDefault();
   filters=Object.fromEntries(new FormData(e.target));
   if(filters.cutoff)filters.cutoff+='+07:00';
-  page=1;render();
+  page=1;render({focus:false});
  }
  if(e.target.matches('.search-form')){
   e.preventDefault();search=new FormData(e.target).get('q');page=1;render();

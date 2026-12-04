@@ -63,8 +63,8 @@ export async function api(url,opts={}){
   headers['Idempotency-Key']=opts.key||crypto.randomUUID();
  }
  let response;
- try{response=await fetch('/api/v1/'+url,{method,headers,body:opts.data?JSON.stringify(opts.data):undefined,cache:'no-store'});}
- catch{throw {message:'Koneksi terputus. Periksa status sebelum mencoba dengan kunci yang sama.',status:0};}
+ try{response=await fetch('/api/v1/'+url,{method,headers,body:opts.data?JSON.stringify(opts.data):undefined,cache:'no-store',signal:opts.signal});}
+ catch(error){if(error.name==='AbortError')throw error;throw {message:'Koneksi terputus. Periksa status sebelum mencoba dengan kunci yang sama.',status:0};}
  if(response.status===204)return null;
  let payload;
  try{payload=await response.json();}catch{throw {message:'Respons server tidak dapat dibaca.',status:response.status};}

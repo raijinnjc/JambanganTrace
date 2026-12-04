@@ -1,0 +1,31 @@
+.workspace-view{
+ min-height:100dvh;--text:var(--ink);--border:var(--line);--paper:var(--bg);--selected:var(--soft);
+ --gray-bg:var(--soft);--gray-ink:var(--muted);--action:var(--soft);--white:var(--ink);
+ --green-bg:var(--soft);--green-ink:var(--success);--control:#657669;
+ --blue-bg:#1c2b30;--blue-ink:#b3d8e1;--amber-bg:#32291d;--amber-ink:var(--warning);
+ --red-bg:#37201d;--red-ink:#f2b9a9;--jt-quiet:var(--muted);--jt-line:var(--line);
+ --jt-soft:var(--soft);--jt-white:var(--surface);--forest-900:var(--accent);
+}
+.workspace-view>.wrap{padding-block:0 22px}
+.workspace-view .mast .nav{display:flex}
+.workspace-view .mast .nav a[aria-current=page]{background:transparent;color:var(--ink);box-shadow:none}
+.workspace-view .mast .nav a{display:block;font-weight:500;min-height:36px}
+.workspace-account{display:flex;align-items:center;gap:8px;max-width:100%;font-size:12px}
+.workspace-account .details-button{min-height:34px;padding:5px 9px}
+.workspace-view .top,.workspace-view .rail{display:none}
+.workspace-view .dim,.workspace-view .stat,.workspace-view thead th,.workspace-view .stage-lane{background:var(--soft)}
+.workspace-view .page-body{padding-top:18px}
+.workspace-view .hint,.workspace-view .sub,.workspace-view .muted{color:var(--muted)}
+.workspace-view .btn{color:var(--ink);background:var(--surface)}
+.workspace-view .btn.primary{color:var(--bg);background:var(--accent);border-color:var(--accent)}
+.workspace-view .btn:disabled{opacity:.56;cursor:not-allowed}
+.workspace-view .btn.primary:hover{background:var(--success)}
+.workspace-view .a-intro .filters{background:transparent;border:none;padding:0}
+.workspace-view .a-intro .filters label{width:auto}
+.workspace-view .a-intro .filters .details-button{min-height:39px}
+.workspace-view .supplementary{margin-top:18px}
+.workspace-view .report-error:empty{display:none}
+.workspace-view .report-error{margin-block:8px}
+.login-brand img{display:block;height:28px;width:auto}
+body.app-shell #confirm-box{background:var(--surface);color:var(--ink)}
+@media(max-width:660px){.workspace-account{margin-inline-start:auto}.workspace-view .mast .nav a{font-size:12px}.workspace-view .a-intro .filters{width:100%}}
