@@ -170,7 +170,7 @@ function hidden(name,value) {
 function renderDemoPage() {
  const [area,id,tab]=demoLocation();
  const pages={material:()=>materialPage(id),lot:()=>lotPage(id,tab),distribusi:()=>distributionPage(id),masuk:demoLogin};
- app.querySelector('.demo-account span').textContent=demoAlias?'Simulasi · '+demoAlias:'Simulasi offline';
+ app.querySelector('.demo-account span').textContent=demoAlias;
  const main=app.querySelector('main');
  main.innerHTML=pages[area]?pages[area]():experienceA(metrics());
  if(area!=='ringkasan')revealChange(main.firstElementChild);
@@ -359,4 +359,9 @@ app.addEventListener('click',event=>{
  const observation=board.querySelector('[data-demo-observe]');
  observation.innerHTML=demoObserve(row);
  revealChange(observation);
+});
+
+document.querySelector('.skip').addEventListener('click',event=>{
+ event.preventDefault();
+ app.querySelector('main').focus();
 });

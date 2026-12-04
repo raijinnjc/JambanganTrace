@@ -12,7 +12,7 @@ def interactive():
     page = replace_once(page, "</style>", css + "\n</style>")
     page = replace_once(page, "const nav=[['report','Ringkasan'],['records','Rekam lot'],['indicators','Indikator']];",
                         "const nav=[['ringkasan','Ringkasan'],['material','Material'],['lot','Lot'],['distribusi','Distribusi dan Pemakaian']];")
-    page = replace_once(page, ".join('')+'</nav></div></header>';", """.join('')+'</nav><div class="demo-account"><span>Simulasi offline</span>'+
+    page = replace_once(page, ".join('')+'</nav></div></header>';", """.join('')+'</nav><div class="demo-account"><span></span>'+
   '<a class="details-button" href="#masuk">Masuk simulasi</a></div></div></header>';""")
     page = replace_once(page, "const anchor=location.hash||'#report';",
                         "const anchor='#'+demoLocation()[0];")

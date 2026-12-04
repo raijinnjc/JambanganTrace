@@ -49,7 +49,7 @@ async function materialForm(m={}){
   amount('gross_kg','Bruto (kg)',m.gross_g)+amount('tare_kg','Tara (kg)',m.tare_g??0)+
   amount('assessed_kg','Dinilai (kg)',m.assessed_g)+amount('accepted_kg','Diterima (kg)',m.accepted_g)+
   amount('rejected_kg','Ditolak (kg)',m.rejected_g??0)+input('hold_reason','Alasan massa tertahan',m.hold_reason)+input('inspection_note','Catatan inspeksi',m.inspection_note);
- fields='<div class="form-grid material-fields">'+fields+'</div><p class="hint">Neto dihitung server dari bruto dikurangi tara.</p>';
+ fields='<div class="form-grid material-fields">'+fields+'</div><p class="hint">Perkiraan neto <output name="net-preview">—</output>. Bobot resmi dihitung saat draf disimpan.</p>';
  return command(m.id?'materials/'+m.id:'materials','Simpan draf',fields,m.id?{expected_version:m.version}:{},
                 {method:m.id?'PATCH':'POST',next:'material/{id}'});
 }

@@ -97,6 +97,7 @@ async function render({focus=true}={}){
    root.replaceChildren(template.content);
    if(!nextReport)revealChange(root.firstElementChild);
    bindCommands(root,render);
+   for(const fields of root.querySelectorAll('.material-fields'))updateMaterialFields(fields.closest('form'));
    if(focus)$('#page-title')?.focus({preventScroll:true});
   }
  }catch(error){
@@ -185,11 +186,17 @@ if(!actor){
  render();
 }
 
-root.addEventListener('change', event => {
+function updateMaterialFields(form){
+ const fields=form.elements;
+ const allowed=fields.record_kind.value==='EXTERNAL'?['MIXED','SEGREGATED','OTHER_ORGANIC']:['SORTED_FOOD','OTHER_ORGANIC'];
+ for(const option of fields.material_class.options)option.hidden=option.disabled=!allowed.includes(option.value);
+ if(!allowed.includes(fields.material_class.value))fields.material_class.value=allowed[0];
+ const read=value=>/^\d+(?:[.,]\d{1,3})?$/.test(value.trim())?Math.round(Number(value.replace(',','.'))*1000):NaN;
+ const net=read(fields.gross_kg.value)-read(fields.tare_kg.value);
+ fields.namedItem('net-preview').value=Number.isSafeInteger(net)&&net>0
+  ?new Intl.NumberFormat('id-ID',{maximumFractionDigits:3}).format(net/1000)+' kg':'—';
+}
+root.addEventListener('input', event=>{
  const field=event.target;
- if(field.name!=='record_kind' || !field.closest('.material-fields'))return;
- const classes=field.form.elements.material_class;
- const allowed=field.value==='EXTERNAL'?['MIXED','SEGREGATED','OTHER_ORGANIC']:['SORTED_FOOD','OTHER_ORGANIC'];
- for(const option of classes.options)option.hidden=option.disabled=!allowed.includes(option.value);
- if(!allowed.includes(classes.value))classes.value=allowed[0];
+ if(['record_kind','gross_kg','tare_kg'].includes(field.name)&&field.closest('.material-fields'))updateMaterialFields(field.form);
 });

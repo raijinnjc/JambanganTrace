@@ -80,8 +80,16 @@ export function lotTraceFlow(lot, events) {
   return [key,name,rows.length ? rows.length+' kejadian' : 'Belum tercatat',basis,rows.at(-1)?.label];
  });
  const [,,initialValue,initialBasis,latest] = entries[0];
+ const links=entries.slice(1).map((entry,index)=>{
+  if(!entry[4]||!entries[index][4])return '';
+  const from=50+100*index, to=from+100;
+  const y=index%2?8:32, nextY=index%2?32:8;
+  return '<path d="M'+from+' '+y+'h28l44 '+(nextY-y)+'h28"/><circle cx="'+from+'" cy="'+y+
+   '" r="3"/><circle cx="'+to+'" cy="'+nextY+'" r="3"/>';
+ }).join('');
+ const wires=links?'<svg viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true">'+links+'</svg>':'';
  return '<section class="a-main trace-flow" data-flow-board aria-label="Jejak lot '+esc(lot.code)+'">'+
-  '<header><h2>Jejak lot</h2></header><div class="a-stages">'+
+  '<header><h2>Jejak lot</h2></header><div class="a-stages">'+wires+
   entries.map(([key,name,value,basis,last],i)=>'<button type="button" data-flow-stage data-stage-id="'+key+
    '" data-name="'+name+'" data-value="'+value+'" data-basis="'+esc(basis+(last?' Terakhir · '+last:''))+
    '" aria-pressed="'+String(i===0)+'"><span>'+name+'</span><b>'+value+'</b></button>').join('')+
