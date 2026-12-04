@@ -37,7 +37,7 @@ async function snapshot(page, width, name) {
     const horizontal = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.ok(horizontal <= 1, name + ': unexpected horizontal overflow');
     assert.deepEqual(page.errors, [], name + ': browser errors');
-    await page.screenshot({ path: path.join(out, width + '-' + name + '.png'), fullPage: true });
+    await page.screenshot({ path: path.join(out, width + '-' + name + '.png'), fullPage: true, animations: 'disabled' });
 }
 
 async function capture(browser, viewport, role, items) {
@@ -55,6 +55,7 @@ async function capture(browser, viewport, role, items) {
                 await metric.click();
                 await page.locator('#context-drawer[open]').waitFor();
                 assert.match(await page.locator('#context-drawer').innerText(), /78[,.]95%/);
+                await page.screenshot({path:path.join(out,viewport.width+'-drawer.png'), animations:'disabled'});
                 await page.keyboard.press('Escape');
                 await page.locator('#context-drawer[open]').waitFor({state:'hidden'});
                 assert.ok(await metric.evaluate(button=>button===document.activeElement));
