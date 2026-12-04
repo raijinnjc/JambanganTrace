@@ -1,0 +1,63 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const html = fs.readFileSync(process.argv[2], 'utf8');
+const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+assert.doesNotMatch(html, /<script[^>]+src=|<link[^>]+href="https?:/);
+assert.match(html, /<title>Jambangan Trace · Simulasi interaktif<\/title>/);
+assert.match(html, /SESUAI PROFIL DEMO — BUKAN SERTIFIKASI MUTU/);
+const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+const tokens = new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map(match => match[1]));
+for (const [, token] of css.matchAll(/var\(\s*(--[\w-]+)\s*\)/g)) assert.ok(tokens.has(token), token);
+
+const node = {querySelector() {return this;}, addEventListener() {}, querySelectorAll() {return [];}, dataset:{}, style:{setProperty() {}}};
+const context = vm.createContext({
+    document:{documentElement:{dataset:{}}, querySelector:()=>node},
+    location:{hash:''}, window:{addEventListener() {}}, Intl,
+    getComputedStyle:()=>({getPropertyValue:key=>tokens.has(key)?'defined':''}),
+});
+vm.runInContext(script,context);
+const run = code => vm.runInContext(code,context);
+assert.deepEqual(JSON.parse(run('JSON.stringify(metrics().cards)')),[415,380,140,90,80,76,60,37]);
+assert.equal(run('metricValue(metrics(),5)'),'78,95%');
+assert.match(run('materialPage()'),/Jejak material/);
+assert.match(run('lotPage("L01","mutu")'),/BUKAN SERTIFIKASI MUTU/);
+assert.match(run('distributionPage()'),/Jejak pemanfaatan/);
+assert.match(run('demoLogin()'),/Pratinjau offline/);
+const invoke=(role,key,data={},id='')=>run(`demoAlias=${JSON.stringify(role)}; demoCommands[${JSON.stringify(key)}](${JSON.stringify(data)},${JSON.stringify(id)})`);
+const material={gross:'50',tare:'0',accepted:'50',rejected:'0',source:'LAT',reason:''};
+invoke('TER','material-save',{...material,group:'Eksternal',parent:''});
+invoke('TER','material-post',{},'M-LAT-1');
+invoke('TER','material-save',{...material,group:'Fraksi',parent:'M-LAT-1'});
+invoke('TER','material-post',{},'M-LAT-2');
+assert.throws(()=>invoke('TER','material-save',material,'M-LAT-2'),/terkunci/);
+invoke('OLH','lot-create');
+assert.throws(()=>invoke('OLH','lot-start',{material:'M-LAT-2',amount:'51'},'L-LAT-01'),/saldo/);
+invoke('OLH','lot-start',{material:'M-LAT-2',amount:'50'},'L-LAT-01');
+invoke('OLH','lot-close',{compost:'20',residue:'10',loss:'19'},'L-LAT-01');
+assert.equal(run('practice.stage'),'Rekonsiliasi tertunda');
+assert.throws(()=>invoke('MUT','quality',{result:'pass',evidence:'demo'}),/harus selesai/);
+invoke('OLH','lot-close',{compost:'20',residue:'10',loss:'20'},'L-LAT-01');
+invoke('MUT','quality',{result:'pass',evidence:'demo'});
+invoke('OLH','request-release',{reason:'Latihan'});
+invoke('LEP','approve-release',{reason:'Latihan'});
+invoke('DIS','dispatch',{amount:'20',evidence:'demo'});
+invoke('DIS','receipt',{amount:'16',evidence:'demo'});
+invoke('VER A','claim',{amount:'10',receipt:'0',date:'2026-01-20'});
+assert.throws(()=>invoke('VER A','claim-submit',{index:'0'}),/bukti/);
+assert.equal(run('reserved(0)'),0);
+invoke('VER A','claim',{amount:'10',receipt:'0',date:'2026-01-20',evidence:'demo'});
+invoke('VER A','claim-submit',{index:'1'});
+assert.equal(run('verified()'),0);
+assert.throws(()=>invoke('VER A','claim-decide',{index:'1',decision:'verify'}),/verifikator lain/);
+invoke('VER B','claim-decide',{index:'1',decision:'verify'});
+assert.equal(run('verified()'),10);
+invoke('DIS','correct-receipt',{index:'0',amount:'14',reason:'Latihan',evidence:'demo'});
+invoke('LEP','correction-decide',{index:'0',decision:'approve'});
+assert.equal(run('practice.receipts[0].original'),16);
+assert.equal(run('received()'),14);
+invoke('VER B','correct-claim',{index:'1',reason:'Latihan',evidence:'demo'});
+invoke('LEP','correction-decide',{index:'1',decision:'approve'});
+assert.equal(run('verified()'),0);
+assert.match(run('practiceLotPanel("riwayat")'),/Koreksi Pemakaian · Disetujui/);
+console.log('Offline export, baseline mass, and practice chain with failures and corrections verified.');
