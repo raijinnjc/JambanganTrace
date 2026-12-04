@@ -1,7 +1,8 @@
-import {balanceGraphic, traceGraph} from './visuals.js';
+import {balanceGraphic, traceGraph, lotTraceFlow} from './visuals.js';
 import {actor, role, labelQuality, api, esc, alert, panel, heading, link, stats, kv, badge, table, pages,
- input, amount, choose, actionLink, stamp, proof, query, when, wibNow, mass, evidenceSelect} from './common.js';
+ input, amount, choose, actionLink, inspectButton, choicesFrom, stamp, proof, query, when, wibNow, mass, evidenceSelect} from './common.js';
 import {command, reason} from './forms.js';
+import {route} from './navigation.js';
 
 const opts=(...values)=>values.map(k=>[k,stamp(k)]);
 const materialChoice=['EXTERNAL','INTERNAL'];
@@ -10,42 +11,45 @@ export async function materials(id, ctx) {
  if(id==='baru')return heading('Tambah material','Simpan identitas, timbang dan keputusan penerimaan.')+panel('Draf material',await materialForm());
  if(id){
   const m=await api('materials/'+id);
+  const allocated=m.allocations.reduce((sum,row)=>sum+row.amount_g,0);
+  const facts=[['Jenis',stamp(m.record_kind)],['Induk',m.parent_code||'—'],['Inspeksi',stamp(m.inspection)],
+   ['Neto',mass(m.net_g)],['Diterima',mass(m.accepted_g)],['Dialokasikan',mass(allocated)],['Saldo',mass(m.available_g)]];
   const summary=stats([['Neto',mass(m.net_g)],['Diterima',mass(m.accepted_g)],['Ditolak',mass(m.rejected_g)],['Tertahan',mass(m.held_g)]])+
    kv([['Jenis',stamp(m.record_kind)],['Kategori',stamp(m.material_class)],['Jalur',stamp(m.path)],['Induk',m.parent_code||'—'],
        ['Sumber',m.source_code||'—'],['Asal belum diketahui',m.origin_unknown_reason||'—'],['Inspeksi',stamp(m.inspection)],
-       ['Timbang',when(m.weighed_at)],['Bruto',mass(m.gross_g)],['Tara',mass(m.tare_g)],['Saldo alokasi',mass(m.available_g)]]);
+       ['Timbang',when(m.weighed_at)],['Bruto',mass(m.gross_g)],['Tara',mass(m.tare_g)],['Dialokasikan',mass(allocated)],['Saldo alokasi',mass(m.available_g)]]);
   const owns=role('TER')&&m.actor===actor.alias;
   const forms=m.state==='DRAFT'&&owns?panel('Ubah draf',await materialForm(m))+
    panel('Posting material',command('materials/'+id+'/post','Posting material','',{expected_version:m.version},
           {message:'Timbang, asal, dan keputusan massa akan dikunci.'})):'';
-  return heading(m.code,'Catatan material',badge(m.state))+'<div class="stack">'+panel('Asal, timbang dan keputusan',summary)+
+  return heading(m.code,'Catatan material','<div class="actions">'+badge(m.state)+inspectButton(m.code,facts)+'</div>')+'<div class="stack">'+panel('Asal, timbang dan keputusan',summary)+
    panel('Fraksi dan alokasi',table(['Lot','Massa'],m.allocations.map(x=>[link('lot/'+x.lot_id,x.lot__code),mass(x.amount_g)]),[1])+
          m.fractions.map(f=>link('material/'+f.id,f.code)).join(' · '))+forms+'</div>';
  }
- const data=await api('materials?'+query({page:ctx.page,q:ctx.search}));
+ const data=await api('materials?'+query({page:ctx.page,q:ctx.search,type:ctx.kind}));
  const rows=data.items.map(x=>[link('material/'+x.id,x.code),esc(stamp(x.record_kind)),esc(stamp(x.material_class)),
   esc(x.parent_code||x.source_code||'Asal belum diketahui'),esc(stamp(x.path)),mass(x.net_g),mass(x.accepted_g),
   mass(x.rejected_g),mass(x.held_g),mass(x.available_g),badge(x.state)]);
- return heading('Material','Asal, timbang, inspeksi dan saldo bahan.',role('TER')?actionLink('material/baru','Tambah material'):'')+
-  '<div class="stack">'+ctx.searchForm('Cari material')+panel('Catatan material',table(
-   ['Material','Jenis','Kategori','Asal atau induk','Jalur','Neto','Diterima','Ditolak','Tertahan','Saldo','Status'],rows,[5,6,7,8,9])+pages(data))+'</div>';
+ return heading('Jejak material.','Asal, timbang, inspeksi dan saldo bahan.',role('TER')?actionLink('material/baru','Tambah material'):'')+
+  '<div class="stack">'+ctx.searchForm('Cari material',opts(...materialChoice))+'<div data-search-results>'+panel('Catatan material',table(
+   ['Material','Jenis','Kategori','Asal atau induk','Jalur','Neto','Diterima','Ditolak','Tertahan','Saldo','Status'],rows,[5,6,7,8,9])+pages(data))+'</div></div>';
 }
 
 async function materialForm(m={}){
  if(!role('TER'))return alert('Pembuatan material memerlukan peran TER.','warn');
- const parents=await api('materials?type=EXTERNAL');
+ const parents=await choicesFrom('materials',{type:'EXTERNAL'});
  const measured=(m.weighed_at?localValue(m.weighed_at):wibNow());
  let fields=choose('record_kind','Jenis catatan',opts(...materialChoice),m.record_kind||'INTERNAL')+
   choose('material_class','Kelas',opts('SORTED_FOOD','MIXED','SEGREGATED','OTHER_ORGANIC'),m.material_class||'SORTED_FOOD')+
   choose('path','Jalur',opts('COMPOST','BSFL','OTHER'),m.path||'COMPOST')+
-  choose('parent_id','Induk eksternal',[['','Tidak ada atau belum diketahui'],...parents.items.filter(x=>x.state==='POSTED').map(x=>[x.id,x.code])],m.parent_id||'')+
+  choose('parent_id','Induk eksternal',[['','Tidak ada atau belum diketahui'],...parents.filter(x=>x.state==='POSTED').map(x=>[x.id,x.code])],m.parent_id||'')+
   input('source_code','Kode sumber eksternal',m.source_code)+input('origin_unknown_reason','Alasan asal belum diketahui',m.origin_unknown_reason)+
   input('weighed_at','Waktu timbang · WIB',measured,'datetime-local')+
   choose('inspection','Inspeksi',opts('NO_VISIBLE','INDICATION','NOT_ASSESSED'),m.inspection||'NO_VISIBLE')+
   amount('gross_kg','Bruto (kg)',m.gross_g)+amount('tare_kg','Tara (kg)',m.tare_g??0)+
   amount('assessed_kg','Dinilai (kg)',m.assessed_g)+amount('accepted_kg','Diterima (kg)',m.accepted_g)+
   amount('rejected_kg','Ditolak (kg)',m.rejected_g??0)+input('hold_reason','Alasan massa tertahan',m.hold_reason)+input('inspection_note','Catatan inspeksi',m.inspection_note);
- fields='<div class="form-grid">'+fields+'</div><p class="hint">Neto dihitung server dari bruto dikurangi tara.</p>';
+ fields='<div class="form-grid material-fields">'+fields+'</div><p class="hint">Perkiraan neto <output name="net-preview">—</output>. Bobot resmi dihitung saat draf disimpan.</p>';
  return command(m.id?'materials/'+m.id:'materials','Simpan draf',fields,m.id?{expected_version:m.version}:{},
                 {method:m.id?'PATCH':'POST',next:'material/{id}'});
 }
@@ -59,21 +63,22 @@ export async function lots(id, tab, ctx){
    command('lots','Simpan draf lot',input('method','Metode proses','Kompos konvensional'),{},{next:'lot/{id}/input'}));
  if(!id){
   const data=await api('lots?'+query({page:ctx.page,q:ctx.search}));
-  return heading('Lot','Proses, mutu, dasar pelepasan, dan riwayat keputusan.',role('OLH')?actionLink('lot/baru','Buat lot'):'')+
-   '<div class="stack">'+ctx.searchForm('Cari lot')+panel('Daftar lot',table(['Lot','Selesai','Proses','Mutu','Pelepasan','Keselamatan'],
-   data.items.map(l=>[link('lot/'+l.id,l.code),esc(when(l.ended_at)),badge(l.status),badge(l.quality),badge(l.release),badge(l.safety)]))+pages(data))+'</div>';
+  return heading('Jejak produksi.','Proses, mutu, dasar pelepasan, dan riwayat keputusan.',role('OLH')?actionLink('lot/baru','Buat lot'):'')+
+   '<div class="stack">'+ctx.searchForm('Cari lot')+'<div data-search-results>'+panel('Daftar lot',table(['Lot','Selesai','Proses','Mutu','Pelepasan','Keselamatan'],
+   data.items.map(l=>[link('lot/'+l.id,l.code),esc(when(l.ended_at)),badge(l.status),badge(l.quality),badge(l.release),badge(l.safety)]))+pages(data))+'</div></div>';
  }
- const l=await api('lots/'+id), process=role('TER','OLH','MUT','LEP'), quality=role('MUT','LEP'), release=role('OLH','MUT','LEP');
+ const [l,events]=await Promise.all([api('lots/'+id),api('lots/'+id+'/timeline')]);
+ const process=role('TER','OLH','MUT','LEP'), quality=role('MUT','LEP'), release=role('OLH','MUT','LEP');
  const tabs=[...(process?[['ikhtisar','Ikhtisar'],['input','Input dan Alokasi'],['neraca','Proses dan Neraca']]:[]),
               ...(quality?[['mutu','Mutu']]:[]),...(release?[['rilis','Pelepasan'],['aman','Keselamatan']]:[]),['riwayat','Riwayat']];
  tab=tab||tabs[0][0];
  if(!tabs.some(([t])=>t===tab))return heading('Akses dibatasi','Panel ini memerlukan izin sesuai peran.');
  const base='lot/'+id;
- const nav='<nav class="tabs" aria-label="Panel lot">'+tabs.map(([t,n])=>'<a class="tab" href="#'+base+'/'+t+'"'+(t===tab?' aria-current="page"':'')+'>'+esc(n)+'</a>').join('')+'</nav>';
- const sections={ikhtisar:overview,input:allocate,neraca:reconcile,mutu:qualityPanel,rilis:releasePanel,aman:safetyPanel,riwayat:timeline};
+ const nav='<div class="tabs" role="group" aria-label="Panel lot">'+tabs.map(([t,n])=>'<a class="tab" href="'+route(base+'/'+t)+'"'+(t===tab?' aria-current="page"':'')+'>'+esc(n)+'</a>').join('')+'</div>';
+ const sections={ikhtisar:overview,input:allocate,neraca:reconcile,mutu:qualityPanel,rilis:releasePanel,aman:safetyPanel,riwayat:()=>timeline(events)};
  return '<article class="lot-workbench" data-lot="'+esc(l.id)+'"><div class="lot-identity">'+
   heading(l.code,'Lot kompos · data sintetis','<div class="actions">'+badge(l.status)+badge(l.quality)+badge(l.release)+badge(l.safety)+'</div>')+
-  '</div>'+nav+'<div class="lot-section panel-swap">'+await sections[tab](l,ctx)+'</div></article>';
+  lotTraceFlow(l,events)+'</div>'+nav+'<div class="lot-section panel-swap">'+await sections[tab](l,ctx)+'</div></article>';
 }
 
 function overview(l) {
@@ -86,8 +91,8 @@ async function allocate(l) {
   '</small><p><strong>'+esc(r.code)+'</strong> · '+esc(mass(r.amount_g))+'</p></article>').join('');
  if(l.status!=='DRAFT'||!role('OLH')||l.actor!==actor.alias)return panel('Input dan alokasi',(provenance?'<div class="attention-list">'+provenance+'</div>':'')+
   table(['Fraksi','Induk','Massa alokasi'],rows.map(r=>[role('TER','OLH')?link('material/'+r.material_id,r.code):esc(r.code),esc(r.origin||'Asal belum diketahui'),mass(r.amount_g)]),[2]));
- const optsResult=await api('materials?eligible=1');
- const options=[['','Pilih fraksi'],...optsResult.items.map(x=>[x.id,x.code+' · '+mass(x.available_g)+' tersedia · '+(x.parent_code||'asal belum diketahui')])];
+ const optsResult=await choicesFrom('materials',{eligible:'1'});
+ const options=[['','Pilih fraksi'],...optsResult.map(x=>[x.id,x.code+' · '+mass(x.available_g)+' tersedia · '+(x.parent_code||'asal belum diketahui')])];
  const row='<div class="allocation-row">'+choose('allocation-material','Fraksi tersedia',options)+
   amount('allocation-amount','Alokasi (kg)')+'<button class="btn allocation-remove" type="button">Hapus baris</button></div>';
  const fields='<div class="form-grid">'+input('method','Metode',l.method||'Kompos konvensional')+
@@ -125,14 +130,14 @@ async function qualityPanel(l) {
  const path='lots/'+l.id+'/assessments';
  const [result,profiles]=await Promise.all([api(path),api('quality/profiles')]);
  const records=result.items, active=records.find(r=>['DRAFT','IN_REVIEW'].includes(r.state));
- let body=table(['Versi','Waktu uji','Kandidat','Penelaah','Putusan historis'],records.map(a=>[
+ let body=alert(labelQuality,'neutral')+table(['Versi','Waktu uji','Kandidat','Penelaah','Putusan historis'],records.map(a=>[
   esc(a.version_no),esc(when(a.tested_at)),badge(a.current_state),esc(a.reviewer||'—'),badge(a.state)
  ]));
  for(const a of records){
   const p=profiles.items.find(x=>x.id===a.profile_id);
   if(!p)continue;
   let block=kv([['Profil fiktif',p.version_code],['Laboratorium',a.lab_code||'—'],['Sampel',when(a.sampled_at)],['Uji',when(a.tested_at)],
-   ['Berlaku',p.validity_seconds/86400+' hari sejak uji'],['Alasan',a.decision_reason||'—']])+
+   ['Berlaku hingga',a.tested_at?when(new Date(Date.parse(a.tested_at)+p.validity_seconds*1000)):'—'],['Alasan',a.decision_reason||'—']])+
    table(['Parameter','Metode','Kriteria demo','Hasil'],[
     [esc(p.numeric_label),esc(p.numeric_method),esc(p.numeric_min+'–'+p.numeric_max+' '+p.numeric_unit),esc(a.numeric_value??'—')],
     [esc(p.category_label),esc(p.category_method),esc(p.category_pass),esc(a.category_value||'—')]
@@ -188,8 +193,7 @@ async function safetyPanel(l) {
  return panel('Keselamatan lot',body);
 }
 
-async function timeline(l) {
- const events=await api('lots/'+l.id+'/timeline');
+function timeline(events) {
  return panel('Riwayat ketertelusuran',events.length?traceGraph(events,when)+'<details open><summary>Urutan kejadian</summary><ol class="events">'+events.map(row=>
   '<li><time>'+esc(when(row.event_at))+' · dicatat '+esc(when(row.posted_at))+'</time><strong>'+esc(row.label)+'</strong><p class="muted">'+
   esc([row.role,row.code,row.mass_g==null?null:mass(row.mass_g)].filter(Boolean).join(' · '))+'</p></li>').join('')+'</ol></details>':

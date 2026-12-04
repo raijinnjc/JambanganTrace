@@ -1,0 +1,102 @@
+name: Django and Concept A
+
+on:
+  push:
+    branches: [feature/concept-a-integration]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: jambangan_history
+          POSTGRES_USER: jt_ci
+          POSTGRES_PASSWORD: local-ci-service-only
+        ports: [5432:5432]
+        options: >-
+          --health-cmd "pg_isready -U jt_ci -d jambangan_history"
+          --health-interval 5s --health-timeout 4s --health-retries 10
+    env:
+      JT_DB_NAME: jambangan_history
+      JT_DB_USER: jt_ci
+      JT_DB_PASSWORD: local-ci-service-only
+      JT_DB_PORT: 5432
+      JT_SECRET_KEY: isolated-github-actions-test-instance-only
+      JT_EVIDENCE_ROOT: .runtime/ci-evidence
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-ci.lock
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpq5
+          python -m pip install --require-hashes --only-binary=:all: -r requirements-ci.lock
+      - name: Django checks and PostgreSQL tests
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+          python manage.py test tests -v 2
+      - name: JavaScript and standalone export
+        run: |
+          for entry in static/trace/*.js; do node --input-type=module --check < "$entry"; done
+          node --check demo/workspaces.js
+          mkdir -p .runtime
+          python scripts/export_demo.py .runtime/approved.html
+          node scripts/test_concept_a.cjs .runtime/approved.html
+          python scripts/export_interactive.py .runtime/interactive.html
+          cmp .runtime/interactive.html 'demo/Jambangan Trace - Interactive Demo.html'
+          node scripts/test_interactive.cjs .runtime/interactive.html
+      - name: Install Chromium for browser QA
+        run: |
+          npm install --prefix .runtime/browser --no-package-lock playwright@1.62.1
+          .runtime/browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Test browser workflows
+        env:
+          JT_QA_LOCAL_BASE: http://127.0.0.1:8017
+        run: |
+          export JT_PLAYWRIGHT_MODULE="$PWD/.runtime/browser/node_modules/playwright"
+          for role in ADM TER OLH MUT LEP DIS VER_A VER_B; do
+            password="$(python -c 'from secrets import token_hex; print(token_hex(24))')"
+            echo "::add-mask::$password"
+            export "JT_PASSWORD_${role}=$password"
+          done
+          python manage.py migrate --noinput
+          python manage.py seed_demo history
+          python manage.py runserver 127.0.0.1:8017 --noreload --insecure > .runtime/django-ci.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          for attempt in {1..20}; do
+            if curl --fail --silent "$JT_QA_LOCAL_BASE/masuk/" > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent --output /dev/null "$JT_QA_LOCAL_BASE/masuk/"
+          node scripts/browser_qa.cjs
+          node scripts/browser_interactive.cjs
+          JT_QA_INLINE_PREVIEW=1 node scripts/visual_review.cjs
+      - name: Package synthetic screenshots and simulator recording
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: concept-a-visual-qa
+          path: |
+            .runtime/screenshots/*.png
+            .runtime/interactive-qa/*.png
+            .runtime/interactive-qa/*.jpg
+            .runtime/interactive-qa/Workflow demonstration.webm
+          if-no-files-found: ignore
+          retention-days: 7

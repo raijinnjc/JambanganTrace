@@ -203,52 +203,54 @@ def timeline(lot, role, cutoff=None):
         distribution = role in ("DIS", "LEP", "VER")
         events = []
 
-        def add(when, label, role_code, mass=None, *, event_at=None, code=None, ordinal=0):
+        def add(when, label, role_code, mass=None, *, stage, event_at=None, code=None, ordinal=0):
             if when and when < t:
                 events.append({"posted_at": when, "event_at": event_at or when, "label": label,
-                               "role": role_code, "mass_g": mass, "code": code, "ordinal": ordinal})
+                               "role": role_code, "stage": stage, "mass_g": mass, "code": code, "ordinal": ordinal})
 
         for row in lot.allocations.select_related("material").all():
-            add(row.material.posted_at, "Material terposting", "TER", event_at=row.material.weighed_at,
+            add(row.material.posted_at, "Material terposting", "TER", stage="material", event_at=row.material.weighed_at,
                 code=row.material.code if details else None)
-            add(row.posted_at, "Alokasi", "OLH", row.amount_g, code=row.material.code if details else None)
-        add(lot.start_posted_at, "Proses dimulai", "OLH", event_at=lot.started_at)
-        add(lot.posted_at, "Lot selesai", "OLH", lot.compost_g, event_at=lot.ended_at)
+            add(row.posted_at, "Alokasi", "OLH", row.amount_g, stage="material", code=row.material.code if details else None)
+        add(lot.start_posted_at, "Proses dimulai", "OLH", stage="process", event_at=lot.started_at)
+        add(lot.posted_at, "Lot selesai", "OLH", lot.compost_g, stage="process", event_at=lot.ended_at)
         if details:
             work = Audit.objects.filter(action__in=("lot.outputs", "lot.close"), target_ref=str(lot.pk),
                                         result="SUCCESS", occurred_at__lt=t)
             for row in work:
                 if row.action == "lot.outputs":
-                    add(row.occurred_at, "Hasil kerja dicatat", "OLH")
+                    add(row.occurred_at, "Hasil kerja dicatat", "OLH", stage="process")
                 elif row.change_summary.get("status") == "RECONCILIATION_PENDING":
-                    add(row.occurred_at, "Rekonsiliasi tertunda", "OLH", row.change_summary.get("gap_g"))
+                    add(row.occurred_at, "Rekonsiliasi tertunda", "OLH", row.change_summary.get("gap_g"), stage="process")
         for row in lot.assessments.all():
-            add(row.submitted_at, "Asesmen diajukan", "MUT", ordinal=row.submit_ord or 0)
+            add(row.submitted_at, "Asesmen diajukan", "MUT", stage="quality", ordinal=row.submit_ord or 0)
             add(row.decided_at, QUALITY_LABEL if row.state == "PASS" else "Tidak sesuai profil demo", "MUT",
-                ordinal=row.decision_ord or 0)
+                stage="quality", ordinal=row.decision_ord or 0)
         for row in lot.release_requests.all():
-            add(row.posted_at, "Pelepasan diajukan", "OLH", ordinal=row.lot_ord)
+            add(row.posted_at, "Pelepasan diajukan", "OLH", stage="release", ordinal=row.lot_ord)
         for row in decisions(lot):
             add(row.posted_at, "Pelepasan disetujui" if row.decision == "APPROVE" else "Pelepasan ditolak",
-                "LEP", row.released_snapshot_g, ordinal=row.lot_ord)
+                "LEP", row.released_snapshot_g, stage="release", ordinal=row.lot_ord)
         for row in lot.controls.select_related("actor").all():
             add(row.posted_at, {"HOLD": "Tahan mutu", "LIFT_HOLD": "Tahan diangkat", "RECALL": "Potensi recall",
-                                "REOPEN": "Pengajuan dibuka ulang"}[row.kind], row.actor.role, ordinal=row.lot_ord)
+                                "REOPEN": "Pengajuan dibuka ulang"}[row.kind], row.actor.role, stage="safety", ordinal=row.lot_ord)
         for shipment in lot.shipments.filter(posted_at__lt=t):
-            add(shipment.posted_at, "Pengiriman", "DIS", shipment.amount_g, code=shipment.code if distribution else None)
+            add(shipment.posted_at, "Pengiriman", "DIS", shipment.amount_g, stage="distribution", code=shipment.code if distribution else None)
             if hasattr(shipment, "closure"):
                 closure = shipment.closure
-                add(closure.posted_at, "Selisih ditutup", "LEP", closure.amount_g)
+                add(closure.posted_at, "Selisih ditutup", "LEP", closure.amount_g, stage="distribution")
             for receipt in receipt_rows(shipment, t):
-                add(receipt.posted_at, "Penerimaan", "DIS", receipt.amount_original_g, event_at=receipt.received_at)
+                add(receipt.posted_at, "Penerimaan", "DIS", receipt.amount_original_g, stage="distribution", event_at=receipt.received_at)
                 for claim in receipt.claims.all():
-                    add(claim.submitted_at, "Pemakaian diajukan", "VER", claim.proposed_g, event_at=claim.applied_at,
+                    add(claim.submitted_at, "Pemakaian diajukan", "VER", claim.proposed_g, stage="utilization", event_at=claim.applied_at,
                         code=claim.code if distribution else None)
                     if hasattr(claim, "outcome"):
                         row = claim.outcome
                         add(row.posted_at, "Pemakaian diverifikasi" if row.decision == "VERIFY" else "Klaim ditolak",
-                            "VER", claim.proposed_g if row.decision == "VERIFY" else None)
+                            "VER", claim.proposed_g if row.decision == "VERIFY" else None, stage="utilization")
                 for correction in Correction.objects.filter(receipt=receipt) | Correction.objects.filter(usage_decision__claim__receipt=receipt):
+                    add(correction.created_at, "Koreksi diajukan", correction.proposer.role, correction.revised_g,
+                        stage="correction", code=correction.proposal_reason if distribution else None)
                     add(correction.decided_at, "Koreksi " + ("disetujui" if correction.state == "APPROVED" else "ditolak"),
-                        "LEP", correction.revised_g, code=correction.decision_reason if distribution else None)
+                        "LEP", correction.revised_g, stage="correction", code=correction.decision_reason if distribution else None)
         return sorted(events, key=lambda x: (x["posted_at"], x["ordinal"], x["label"], x["code"] or ""))

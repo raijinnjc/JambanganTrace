@@ -2,7 +2,9 @@
 
 Demonstrator privat ketertelusuran kompos dengan data sintetis. Alur menghubungkan material, lot, mutu, pelepasan, kirim, terima, klaim pakai dan verifikasi akun lain.
 
-**Status Fase 04 · implementasi sumber tersedia, runtime terblokir.** Python 3.12.14 tersedia melalui virtual environment proyek. Terminal gagal memperoleh wheel dari PyPI dan PostgreSQL 17 belum tersedia. Percobaan start berhenti pada impor Django. Tidak ada layanan aktif. [Status implementasi dan bukti uji](docs/implementation.md).
+Buka [Jambangan Trace · Simulasi interaktif](demo/Jambangan%20Trace%20-%20Interactive%20Demo.html) untuk demonstrasi offline. Gunakan **Masuk simulasi** untuk memilih alias latihan, lalu jalankan alur TER → OLH → MUT → LEP → DIS → VER A → VER B. Rekaman latihan offline hidup di memori halaman. Ringkasan offline menampilkan kohor historis sintetis.
+
+Aplikasi Django menggunakan akun dan transaksi PostgreSQL dengan URL ruang kerja `/ringkasan/`, `/material/`, `/lot/` dan `/distribusi/`. Peran menentukan ruang kerja dan tindakan yang tersedia. `/masuk/` menangani sesi aplikasi. Bukti katalog berada di luar direktori statis.
 
 ## Menjalankan secara lokal setelah prasyarat tersedia
 
@@ -44,7 +46,7 @@ set +a
 
 - Uji PostgreSQL membutuhkan klaster khusus milik proyek. Role `jt_test` membuat DB tes Django yang terisolasi. Suite mencakup cek PostgreSQL `pg_stat_activity` untuk membuktikan sesi kedua menunggu lock.
 - Untuk visual, jalankan app berfixture historis di loopback, sediakan Node dan Playwright beserta peramban, lalu jalankan `node scripts/browser_qa.cjs` dengan `JT_QA_LOCAL_BASE`, variabel kata sandi akun yang relevan dan `JT_PLAYWRIGHT_MODULE` bila memakai Playwright dari lokasi nonstandar. Hasil potret masuk ke `.runtime/screenshots/`. Pemeriksaan keyboard, zoom, validasi form dan fokus dialog dilengkapi secara interaktif saat browser tersedia.
-- Jika PyPI tidak terjangkau, gunakan wheelhouse resmi dan terverifikasi dengan `uv pip sync --no-index --find-links <direktori-wheel> --require-hashes --only-binary :all: requirements-macos-arm64.lock`. Lockfile dirakit dari hash wheel PyPI. Instalasinya belum selesai pada lingkungan pengerjaan.
+- Jika PyPI tidak terjangkau, gunakan wheelhouse resmi dan terverifikasi dengan `uv pip sync --no-index --find-links <direktori-wheel> --require-hashes --only-binary :all: requirements-macos-arm64.lock`. Lockfile dirakit dari hash wheel PyPI.
 - Jika koneksi PostgreSQL gagal, periksa port 55417, skrip inisialisasi, role dan status klaster di `.runtime/`. Jika kueri API gagal dengan tabel hilang, pastikan migrasi dijalankan pada basis data yang sama dengan konfigurasi aplikasi.
 - Jika akses bukti gagal, periksa izin peran, relasi objek, hash dan path pada konfigurasi konteks. Referensi ID bukti saja tidak memberikan akses.
 - Jika server tidak start, jalankan `manage.py check` dan pastikan `JT_SECRET_KEY` berasal dari konfigurasi privat. Aplikasi memerlukan PostgreSQL sejak autentikasi.
@@ -52,3 +54,16 @@ set +a
 ## Rujukan
 
 PRD v1.0, Log Audit Fase 01.5, Blueprint Fase 02 dan paket UI/UX Fase 03 tersimpan di vault riset. Aplikasi berada di repositori terpisah. Token dan tata visual diambil dari aset Fase 03. Penggunaan nyata pada fasilitas publik dan hasil lingkungan tidak diklaim.
+
+## Verifikasi Concept A
+
+```bash
+mkdir -p .runtime
+python3 scripts/export_demo.py .runtime/approved.html
+python3 scripts/export_interactive.py 'demo/Jambangan Trace - Interactive Demo.html'
+node scripts/test_concept_a.cjs .runtime/approved.html
+node scripts/test_interactive.cjs 'demo/Jambangan Trace - Interactive Demo.html'
+node scripts/browser_interactive.cjs
+```
+
+Skrip browser memerlukan Playwright dan Chromium. Atur `JT_PLAYWRIGHT_MODULE` untuk instalasi Playwright di luar repo dan `JT_CHROME_BINARY` untuk Chromium lokal. Bukti tangkapan layar tersimpan di `.runtime/`. Gunakan `scripts/browser_qa.cjs` untuk layar Django berfixture sejarah. Semua kata sandi browser QA harus diambil dari konfigurasi privat yang sama dengan seed. Workflow GitHub menguji PostgreSQL 17 serta kedua rangkaian browser di runner terisolasi.

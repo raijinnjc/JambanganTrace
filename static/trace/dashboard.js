@@ -1,4 +1,4 @@
-import {api,role,esc,alert,panel,link,table,pages,input,choose,query,when,mass,badge} from './common.js';
+import {api,role,esc,alert,link,table,pages,input,choose,query,when,mass,stamp,choicesFrom} from './common.js';
 
 const attentionLabels={
  MASS:'Selisih neraca', QUALITY_DRAFT:'Draf asesmen belum diajukan', RELEASE:'Pelepasan menunggu putusan',
@@ -45,31 +45,54 @@ function ledger(metrics,cutoff){
  }).join('')+'</div></section>';
 }
 
+export function reportDates(period, now=new Date()){
+ if(period==='jan')return {dari:'2026-01-01',sampai:'2026-02-01'};
+ if(period==='feb')return {dari:'2026-02-01',sampai:'2026-03-01'};
+ const current=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit'}).format(now);
+ const [year,month]=current.split('-').map(Number);
+ const next=new Date(Date.UTC(year,month,1)).toISOString().slice(0,10);
+ return {dari:current+'-01',sampai:next};
+}
+
 export async function dashboard(filters,page,{signal,selected=6}={}){
- const params={...filters,page:String(page)};
+ const {dari,sampai,lot,cutoff}=filters;
+ const params={dari,sampai,lot,cutoff,page:String(page)};
  if(!params.cutoff)delete params.cutoff;
- const [d,options,audit]=await Promise.all([api('dashboard?'+query(params),{signal}),api('lots',{signal}),
+ const [d,options,audit]=await Promise.all([api('dashboard?'+query(params),{signal}),choicesFrom('lots',{},{signal}),
   role('ADM')?api('audit',{signal}):null]);
- const cutoff=Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta',dateStyle:'short',timeStyle:'medium'})
-  .format(new Date(d.period.cutoff)).replace(' ','T');
- const lotChoices=options.items.map(x=>[x.id,x.code]);
+ const lotChoices=options.map(x=>[x.id,x.code]);
  if(filters.lot&&!lotChoices.some(([id])=>id===filters.lot))lotChoices.push([filters.lot,'Lot terpilih']);
- const toolbar='<form class="filters" id="report-filter">'+input('dari','Awal kohor',filters.dari,'date')+
-  input('sampai','Akhir kohor · eksklusif',filters.sampai,'date')+input('cutoff','Cutoff · WIB',cutoff,'datetime-local')+
-  choose('lot','Lot',[['','Semua lot'],...lotChoices],filters.lot)+'<button type="submit" class="details-button">Terapkan filter</button></form>';
+ const toolbar='<form class="filters" id="report-filter">'+
+  choose('period','Periode',[['jan','Januari 2026'],['feb','Februari 2026'],['current','Bulan ini'],['custom','Periode khusus']],filters.period)+
+  choose('lot','Saring lot',[['','Semua lot'],...lotChoices],lot)+
+  '<div class="report-custom" '+(filters.period==='custom'?'':'hidden')+'>'+input('dari','Awal kohor',dari,'date')+
+  input('sampai','Akhir kohor · eksklusif',sampai,'date')+
+  input('cutoff','Cutoff · WIB',cutoff.replace('+07:00',''),'datetime-local',{hint:'Kosong memakai akhir kohor atau waktu server.'})+
+  '<button type="submit" class="details-button">Terapkan filter</button></div></form>';
  const attention=d.recap.items.flatMap(row=>(row.attention||[]).filter(key=>attentionLabels[key]).map(key=>
   '<article class="attention-item"><small>'+esc(attentionLabels[key])+'</small><p>'+link('lot/'+row.id+'/riwayat',row.code)+'</p></article>'));
+ const state=row=>{
+  if(row.safety)return row.safety;
+  if(row.status==='RECONCILIATION_PENDING')return 'Selisih neraca';
+  if(row.quality==='FAIL')return 'Mutu tidak sesuai';
+  if(row.quality==='INCOMPLETE')return 'Bukti belum lengkap';
+  if(row.received_g<row.dispatched_g)return 'Terima sebagian';
+  if(row.used_g>0&&row.used_g===row.compost_g)return 'Pakai terverifikasi';
+  return row.release||row.status;
+ };
  const recap='<section id="records" data-report-part="recap"><div class="section-line"><h2>Rekam lot</h2><small>'+
   esc(d.recap.total)+' lot · cutoff '+esc(when(d.period.cutoff))+'</small></div>'+
-  table(['Lot','Selesai','Proses','Kompos','Mutu','Pelepasan','Keselamatan','Kirim','Terima','Pakai'],
-   d.recap.items.map(x=>[link('lot/'+x.id+'/riwayat',x.code),esc(when(x.finished_at)),badge(x.status),x.compost_g===null?'Belum final':mass(x.compost_g),
-    badge(x.quality),badge(x.release),badge(x.safety),mass(x.dispatched_g),mass(x.received_g),mass(x.used_g)]),[3,7,8,9])+pages(d.recap)+'</section>';
- const auditPanel=audit?panel('Audit aktivitas',table(['Waktu','Akun','Aksi','Hasil','Alasan'],audit.items.map(row=>
-  [esc(when(row.occurred_at)),esc(row.actor||'—'),esc(row.action),esc(row.result),esc(row.reason||'—')]))):'';
+  table(['Lot','Proses','Keadaan','Kompos','Terima','Pakai sah'],
+   d.recap.items.map(x=>[link('lot/'+x.id,x.code),esc(stamp(x.status)),esc(stamp(state(x))),
+    x.compost_g===null?'—':mass(x.compost_g),mass(x.received_g),mass(x.used_g)]),[3,4,5])+
+  (d.recap.total>d.recap.page_size?pages(d.recap):'')+'</section>';
+ const auditPanel=audit?'<details class="report-disclosure"><summary>Audit aktivitas</summary>'+
+  table(['Waktu','Akun','Aksi','Hasil','Alasan'],audit.items.map(row=>
+  [esc(when(row.occurred_at)),esc(row.actor||'—'),esc(row.action),esc(row.result),esc(row.reason||'—')]))+'</details>':'';
  return '<article class="concept-a-report"><div class="a-intro" id="report"><div><p class="eyebrow">Ringkasan</p>'+
   '<h1 id="page-title" tabindex="-1">Jejak operasional.</h1></div>'+toolbar+'</div><div class="report-error" role="status"></div>'+
   '<div data-report-part="partial">'+(d.period.partial?alert('Periode parsial. Cutoff berada di dalam kohor.','warn'):'')+'</div>'+
   flow(d.cards,d.period,selected,!!filters.lot)+'<div class="a-work">'+recap+ledger(d.kpis,when(d.period.cutoff))+'</div>'+
-  '<div class="supplementary stack" data-report-part="supplementary">'+panel('Perlu perhatian · lot pada halaman ini',attention.length?
-   '<div class="attention-list">'+attention.join('')+'</div>':alert('Tidak ada penanda pada halaman rekap ini.','neutral'))+auditPanel+'</div></article>';
+  '<div class="supplementary stack" data-report-part="supplementary"><details class="report-disclosure"><summary>Perlu perhatian · lot pada halaman ini</summary>'+(attention.length?
+   '<div class="attention-list">'+attention.join('')+'</div>':alert('Tidak ada penanda pada halaman rekap ini.','neutral'))+'</details>'+auditPanel+'</div></article>';
 }

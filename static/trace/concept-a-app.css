@@ -7,7 +7,7 @@
  --jt-soft:var(--soft);--jt-white:var(--surface);--forest-900:var(--accent);
 }
 .workspace-view>.wrap{padding-block:0 22px}
-.workspace-view .mast .nav{display:flex}
+.workspace-view .mast .nav{display:flex;padding:0;min-height:auto;background:transparent}
 .workspace-view .mast .nav a[aria-current=page]{background:transparent;color:var(--ink);box-shadow:none}
 .workspace-view .mast .nav a{display:block;font-weight:500;min-height:36px}
 .workspace-account{display:flex;align-items:center;gap:8px;max-width:100%;font-size:12px}
@@ -23,9 +23,54 @@
 .workspace-view .a-intro .filters{background:transparent;border:none;padding:0}
 .workspace-view .a-intro .filters label{width:auto}
 .workspace-view .a-intro .filters .details-button{min-height:39px}
-.workspace-view .supplementary{margin-top:18px}
+.workspace-view .supplementary{margin-top:18px;gap:0}
+.report-custom:not([hidden]){display:flex;flex-wrap:wrap;align-items:end;gap:9px;flex-basis:100%}
+.report-disclosure{border-block-start:1px solid var(--line);padding-block:8px}
+.report-disclosure summary{cursor:pointer;color:var(--muted)}
+.report-disclosure[open] summary{margin-bottom:9px}
 .workspace-view .report-error:empty{display:none}
 .workspace-view .report-error{margin-block:8px}
 .login-brand img{display:block;height:28px;width:auto}
 body.app-shell #confirm-box{background:var(--surface);color:var(--ink)}
 @media(max-width:660px){.workspace-account{margin-inline-start:auto}.workspace-view .mast .nav a{font-size:12px}.workspace-view .a-intro .filters{width:100%}}
+
+.workspace-view,.login-shell{
+ --jt-work:var(--bg);--jt-ink:var(--ink);--jt-quiet:var(--muted);--jt-white:var(--surface);
+}
+.workspace-view .mast .nav{flex-wrap:wrap}
+.workspace-view .head h1,.login h1{
+ font:630 clamp(36px,5vw,76px)/.96 Inter,system-ui,sans-serif;
+ letter-spacing:-.078em;
+}
+.workspace-view .page-body{padding-top:clamp(24px,5.6vh,56px)}
+.workspace-view .panel{min-width:0}
+.workspace-view .attention-item{border-inline-start:1px solid var(--line)}
+.workspace-view .stat{background:transparent;border:0;border-block-start:1px solid var(--line);border-radius:0}
+.workspace-view .table-wrap{border-radius:0}
+.workspace-view .trace-flow .a-stages{grid-template-columns:repeat(6,minmax(0,1fr));align-content:stretch}
+.workspace-view .trace-flow .a-stages svg path{fill:none;stroke:currentColor;opacity:.65;vector-effect:non-scaling-stroke}
+.workspace-view .trace-flow .a-stages svg circle{fill:currentColor}
+.workspace-view .trace-flow .a-stages button b{font-size:clamp(12px,1.1vw,16px);letter-spacing:0}
+.workspace-view .trace-flow .a-observe strong{font-size:clamp(20px,2.6vw,36px)}
+.workspace-view .concept-a-report table{min-width:500px}
+.workspace-view .concept-a-report th,.workspace-view .concept-a-report td{padding:10px 8px}
+.workspace-view .concept-a-report th{background:transparent}
+.workspace-view .concept-a-report .table-wrap{border-inline:0}
+.workspace-view .concept-a-report td:first-child a{font-weight:700;text-underline-offset:4px}
+.transaction-stages{display:flex;flex-wrap:wrap;gap:8px}
+.transaction-stages a{border:1px solid var(--line);padding:8px 12px;border-radius:5px}
+.login-mast{padding-block:18px;border-bottom:1px solid var(--line)}
+.login-surface{
+ max-width:620px;margin:clamp(28px,9vh,104px) auto;padding:clamp(18px,4vw,42px);
+ border:1px solid var(--line);border-radius:10px;
+ background:radial-gradient(#384b3b 1px,transparent 1px) 0 0/18px 18px var(--surface);
+}
+.login-surface p{margin-block:14px}
+.login-surface form{max-width:410px}
+.login-surface input{background:var(--bg);color:var(--ink)}
+.login-surface .btn.primary{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.login-shell .alert.warn{color:var(--warning);background:var(--bg)}
+.login-shell .alert.bad{color:var(--warning);background:var(--bg)}
+.login>.wrap{padding-inline:0}
+@media(max-width:720px){.workspace-view .trace-flow .a-stages{grid-template-columns:repeat(3,minmax(0,1fr))}.workspace-view .trace-flow .a-stages svg{display:none}}
+@media(max-width:430px){.workspace-view .trace-flow .a-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -167,7 +167,11 @@ def correction_projection(row):
                              "created_at decided_at decision_reason evidence_id")
     result.update(proposer=row.proposer.alias, decider=row.decider.alias if row.decider_id else None)
     result["receipt_context_id"] = row.receipt_id or row.usage_decision.claim.receipt_id
-    result["effective_g"] = current_amount(row.receipt) if row.receipt_id else None
+    if row.receipt_id:
+        result["effective_g"] = current_amount(row.receipt)
+    else:
+        cancelled = Correction.objects.filter(usage_decision_id=row.usage_decision_id, state="APPROVED").exists()
+        result["effective_g"] = 0 if cancelled else row.original_g
     return result
 
 

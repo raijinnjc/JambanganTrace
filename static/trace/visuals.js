@@ -50,20 +50,49 @@ export function balanceGraphic(values){
 }
 
 const groups=[
- ['Bahan dan proses', /material|alokasi|proses|lot selesai|hasil kerja|rekonsiliasi/i],
- ['Mutu dan rilis', /mutu|sertifikasi|asesmen|pelepasan|tahan|recall|ulang/i],
- ['Distribusi', /kirim|terima|selisih ditutup/i],
- ['Pemakaian dan koreksi', /.*/],
+ ['Bahan dan proses',['material','process']],
+ ['Mutu, rilis dan keselamatan',['quality','release','safety']],
+ ['Distribusi',['distribution']],
+ ['Pemakaian dan koreksi',['utilization','correction']],
 ];
 export function traceGraph(events, formatDate){
- const mapped=groups.map(()=>[]);
- for(const row of events){
-  mapped[groups.findIndex(([,match])=>match.test(row.label))].push(row);
- }
+ const mapped=groups.map(([,stages])=>events.filter(row=>stages.includes(row.stage)));
  return '<div class="stage-graph">'+mapped.map((rows,index)=>'<section class="stage-lane"><h3>'+groups[index][0]+'</h3>'+
   (rows.length?rows.map(row=>{
    const items=[[row.role||'Peran tidak tercatat',row.code||''],['Kejadian',formatDate(row.event_at)],['Posting',formatDate(row.posted_at)]];
    if(row.mass_g!=null)items.push(['Massa',mass(row.mass_g)]);
    return '<button class="btn small" type="button" data-inspect="'+esc(JSON.stringify({title:row.label,items}))+'">'+esc(row.label)+'</button>';
   }).join(''):'<p class="hint">Belum ada catatan yang tersedia.</p>')+'</section>').join('')+'</div>';
+}
+
+const traceStages = [
+ ['material','Material','Material terposting dan fraksi yang dialokasikan.'],
+ ['process','Proses','Awal proses, rekonsiliasi dan keluaran final.'],
+ ['quality','Mutu','Pengajuan dan keputusan mutu historis.'],
+ ['release','Rilis','Permohonan dan putusan pelepasan.'],
+ ['distribution','Distribusi','Pengiriman dan penerimaan tercatat.'],
+ ['utilization','Pemakaian','Pengajuan dan verifikasi pemakaian.'],
+];
+
+export function lotTraceFlow(lot, events) {
+ const entries = traceStages.map(([key,name,basis]) => {
+  const rows = events.filter(row => row.stage === key);
+  return [key,name,rows.length ? rows.length+' kejadian' : 'Belum tercatat',basis,rows.at(-1)?.label];
+ });
+ const [,,initialValue,initialBasis,latest] = entries[0];
+ const links=entries.slice(1).map((entry,index)=>{
+  if(!entry[4]||!entries[index][4])return '';
+  const from=50+100*index, to=from+100;
+  const y=index%2?8:32, nextY=index%2?32:8;
+  return '<path d="M'+from+' '+y+'h28l44 '+(nextY-y)+'h28"/><circle cx="'+from+'" cy="'+y+
+   '" r="3"/><circle cx="'+to+'" cy="'+nextY+'" r="3"/>';
+ }).join('');
+ const wires=links?'<svg viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true">'+links+'</svg>':'';
+ return '<section class="a-main trace-flow" data-flow-board aria-label="Jejak lot '+esc(lot.code)+'">'+
+  '<header><h2>Jejak lot</h2></header><div class="a-stages">'+wires+
+  entries.map(([key,name,value,basis,last],i)=>'<button type="button" data-flow-stage data-stage-id="'+key+
+   '" data-name="'+name+'" data-value="'+value+'" data-basis="'+esc(basis+(last?' Terakhir · '+last:''))+
+   '" aria-pressed="'+String(i===0)+'"><span>'+name+'</span><b>'+value+'</b></button>').join('')+
+  '</div><div class="a-observe" data-flow-detail aria-live="polite"><small>Material</small><strong>'+initialValue+
+  '</strong><p class="flow-basis">'+esc(initialBasis+(latest?' Terakhir · '+latest:''))+'</p></div></section>';
 }

@@ -1,3 +1,4 @@
+import {navigate} from './navigation.js';
 import {$, api, esc, input, toast} from './common.js';
 
 export function command(url, label, fields='', fixed={}, options={}){
@@ -20,7 +21,7 @@ export function resetErrors(form) {
 export function errorState(form,error) {
  const banner=form.querySelector('.command-error');
  if(error.status===401&&$('#workspace')){
-  location.replace('/?expired=1');return;
+  location.replace('/masuk/?expired=1');return;
  }
  banner.textContent=error.message||'Permintaan belum dapat diproses.';
  banner.hidden=false;banner.tabIndex=-1;
@@ -55,6 +56,7 @@ function payload(form,fixed) {
 function confirmAction(message) {
  if(!message)return Promise.resolve(true);
  const box=$('#confirm-box');
+ if(box.open)return Promise.resolve(false);
  $('#confirm-content').innerHTML='<h2 id="confirm-title">Konfirmasi tindakan</h2><p class="sub">'+esc(message)+'</p><form method="dialog" class="dialog-actions"><button class="btn" value="cancel" autofocus>Batal</button><button class="btn primary" value="confirm">Lanjutkan</button></form>';
  box.returnValue='';
  box.showModal();
@@ -69,19 +71,23 @@ export function bindCommands(container, refresh) {
    if(form.getAttribute('aria-busy')==='true')return;
    resetErrors(form);
    const data=payload(form,config.fixed), digest=JSON.stringify(data);
-   if(!await confirmAction(config.message))return;
+   form.setAttribute('aria-busy','true');
+   if(!await confirmAction(config.message)){
+    form.removeAttribute('aria-busy');
+    return;
+   }
    if(!pending||pending.digest!==digest)pending={digest,key:crypto.randomUUID()};
    const submit=form.querySelector('button[type=submit]');
    const label=submit.textContent;
-   submit.disabled=true;submit.textContent='Menyimpan…';form.setAttribute('aria-busy','true');
+   submit.disabled=true;submit.textContent='Menyimpan…';
    try {
     const result=await api(config.url,{method:config.method,key:pending.key,data});
     pending=null;
     toast(result.status==='RECONCILIATION_PENDING'?'Rekonsiliasi tertunda tercatat.':'Tindakan tersimpan.');
     if(config.next){
      const next=config.next.replaceAll('{id}',result.id).replaceAll('{lot_id}',result.lot_id||'').replaceAll('{shipment_id}',result.shipment_id||'');
-     if(location.hash==='#'+next)await refresh();else location.hash=next;
-    }else await refresh();
+     if(form.isConnected)await navigate(next,refresh);
+    }else if(form.isConnected)await refresh({focus:false});
    }catch(error){errorState(form,error);}
    finally{submit.disabled=false;submit.textContent=label;form.removeAttribute('aria-busy');}
   });

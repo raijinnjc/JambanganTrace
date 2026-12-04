@@ -1,0 +1,15 @@
+<main id="main" class="wrap login" tabindex="-1">
+  <header class="login-mast" data-enter>{% include "brand.html" %}</header>
+  <section class="login-surface" data-enter style="--order:1">
+    <h1>Masuk ke ruang kerja.</h1>
+    <p class="cutoff">Gunakan akun demo yang telah disiapkan. Ruang kerja ini menggunakan data sintetis.</p>
+    {% if session_expired %}<p class="alert warn" role="status">Sesi berakhir. Silakan masuk kembali.</p>{% endif %}
+    <form id="login" class="stack">
+      <label>Alias akun<input name="alias" autocomplete="username" required maxlength="64"></label>
+      <label>Kata sandi<input name="password" type="password" autocomplete="current-password" required></label>
+      <div class="alert bad" role="alert" id="login-error" hidden></div>
+      <button class="btn primary" type="submit">Masuk</button>
+    </form>
+  </section>
+  {% include "footer.html" %}
+</main>

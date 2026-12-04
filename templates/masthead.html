@@ -1,18 +1,15 @@
 {% load static %}
 <header class="mast" data-enter style="--order:0">
   <div class="wrap">
-    <a class="brand" href="#ringkasan" aria-label="Jambangan Trace · Ringkasan">
-      <picture>
-        <source media="(max-width:660px)" srcset="{% static 'trace/brand/brandmark.svg' %}">
-        <img src="{% static 'trace/brand/logo-horizontal.svg' %}" width="175" height="28" alt="">
-      </picture>
+    <a class="brand" href="/ringkasan/" aria-label="Jambangan Trace · Ringkasan">
+      {% include "brand.html" %}
     </a>
     <nav class="nav" aria-label="Navigasi ruang kerja">
-      <a data-area="ringkasan" href="#ringkasan">Ringkasan</a>
-      {% if account.role == "TER" or account.role == "OLH" %}<a data-area="material" href="#material">Material</a>{% endif %}
-      <a data-area="lot" href="#lot">Lot</a>
-      {% if account.role == "DIS" or account.role == "VER" or account.role == "LEP" %}<a data-area="distribusi" href="#distribusi">Distribusi dan Pemakaian</a>{% endif %}
+      <a data-area="ringkasan" href="/ringkasan/">Ringkasan</a>
+      {% if account.role == "TER" or account.role == "OLH" %}<a data-area="material" href="/material/">Material</a>{% endif %}
+      <a data-area="lot" href="/lot/">Lot</a>
+      {% if account.role == "DIS" or account.role == "VER" or account.role == "LEP" %}<a data-area="distribusi" href="/distribusi/">Distribusi dan Pemakaian</a>{% endif %}
     </nav>
-    <div class="workspace-account"><span>{{ account.alias }}</span><button id="end-session" type="button" class="details-button">Keluar</button></div>
+    <div class="workspace-account"><span>{{ account.alias }}{% if account.alias != account.role %} · {{ account.role }}{% endif %}</span><button id="end-session" type="button" class="details-button">Keluar</button></div>
   </div>
 </header>

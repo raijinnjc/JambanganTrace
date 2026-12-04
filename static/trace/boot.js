@@ -1,31 +1,33 @@
-import {$,actor,api,alert,heading,input,toast} from './common.js';
-import {dashboard} from './dashboard.js';
+import {bindNavigation,currentRoute,route} from './navigation.js';
+import {$,actor,api,alert,heading,input,choose,toast} from './common.js';
+import {dashboard,reportDates} from './dashboard.js';
 import {revealChange} from './motion-controller.js';
 import {handleInspection,selectFlowStage} from './interaction.js';
 import {bindCommands} from './forms.js';
 import {materials,lots} from './upstream.js';
 import {distribution} from './downstream.js';
 
-let page=1, search='', revision=0, activePath='', filters={dari:'2026-01-01',sampai:'2026-02-01',cutoff:'',lot:''};
+let page=1, search='', kind='', revision=0, activePath='', filters={period:'jan',...reportDates('jan'),cutoff:'',lot:''};
 const root=$('#main');
 let reportRequest, hasEntered=false;
 $('.skip').addEventListener('click',event=>{event.preventDefault();root.focus();});
 const context = {
  get page(){return page;},get search(){return search;},
- searchForm(label){return '<form class="filters search-form">'+input('q',label,search,'search')+
+ get kind(){return kind;},
+ searchForm(label, types=[]){return '<form class="filters search-form">'+input('q',label,search,'search')+
+    (types.length?choose('type','Jenis',[['','Semua jenis'],...types],kind):'')+
     '<button class="btn" type="submit">Cari</button></form>';},
 };
 
-const issue=(error)=>error.status===401?location.replace('/?expired=1'):root.innerHTML=heading(error.status===403?'Akses dibatasi':'Tampilan belum tersedia')+
+const issue=(error)=>error.status===401?location.replace('/masuk/?expired=1'):root.innerHTML=heading(error.status===403?'Akses dibatasi':'Tampilan belum tersedia')+
   alert(error.message||'Terjadi gangguan saat memuat tampilan.','warn')+'<button type="button" class="btn retry-view">Coba lagi</button>';
 async function render({focus=true}={}){
  reportRequest?.abort();
  const seq=++revision;
- const [area='ringkasan', id='', tab='']=location.hash.slice(1).split('/');
+ const [area='ringkasan', id='', tab='']=currentRoute();
  const place=area||'ringkasan';
- if(location.hash==='#main'){root.focus();return;}
  const nextPath=[place,id,tab].join('/');
- if(activePath!==nextPath){page=1;activePath=nextPath;}
+ if(activePath!==nextPath){page=1;search='';kind='';activePath=nextPath;}
  if(!$('#page-title'))root.innerHTML='<div class="page-skeleton" role="status">Memuat ruang kerja…<span aria-hidden="true"></span><span aria-hidden="true"></span></div>';
  document.querySelectorAll('[data-area]').forEach(n=>n.dataset.area===place?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current'));
  root.classList.toggle('page-body',place!=='ringkasan');
@@ -72,7 +74,17 @@ async function render({focus=true}={}){
   }
   const keepHeader=current&&next&&current.dataset.lot===next.dataset.lot&&
    current.querySelector('.lot-identity').isEqualNode(next.querySelector('.lot-identity'));
-  if(keepHeader){
+  const previousSearch=root.querySelector('.search-form');
+  const replacementSearch=template.content.querySelector('.search-form');
+  const previousResults=root.querySelector('[data-search-results]');
+  const replacementResults=template.content.querySelector('[data-search-results]');
+  if(previousSearch && replacementSearch && previousResults && replacementResults &&
+     root.querySelector('h1')?.textContent===template.content.querySelector('h1')?.textContent){
+   const active=previousResults.contains(document.activeElement);
+   previousResults.replaceWith(replacementResults);
+   revealChange(replacementResults);
+   if(active)replacementResults.querySelector('button:not([disabled]), a')?.focus({preventScroll:true});
+  }else if(keepHeader){
    current.querySelector('.lot-section').replaceWith(next.querySelector('.lot-section'));
    [...current.querySelectorAll('.tab')].forEach((link,i)=>{
     if(next.querySelectorAll('.tab')[i]?.hasAttribute('aria-current'))link.setAttribute('aria-current','page');
@@ -83,7 +95,9 @@ async function render({focus=true}={}){
    if(focus&&panelTitle){panelTitle.tabIndex=-1;panelTitle.focus({preventScroll:true});}
   }else{
    root.replaceChildren(template.content);
+   if(!nextReport)revealChange(root.firstElementChild);
    bindCommands(root,render);
+   for(const fields of root.querySelectorAll('.material-fields'))updateMaterialFields(fields.closest('form'));
    if(focus)$('#page-title')?.focus({preventScroll:true});
   }
  }catch(error){
@@ -136,6 +150,21 @@ root.addEventListener('review-latest',async e=>{
   toast('Versi terbaru dimuat. Periksa kembali isian sebelum mengirim.');
  }else toast('Keadaan baru membatasi tindakan ini.');
 });
+root.addEventListener('change',event=>{
+ const field=event.target;
+ const form=field.form;
+ if(form?.id!=='report-filter'||!['period','lot'].includes(field.name))return;
+ const period=form.elements.period.value;
+ form.querySelector('.report-custom').hidden=period!=='custom';
+ if(period==='custom')return;
+ const dates=reportDates(period);
+ form.elements.dari.value=dates.dari;
+ form.elements.sampai.value=dates.sampai;
+ form.elements.cutoff.value='';
+ filters={period,...dates,cutoff:'',lot:form.elements.lot.value};
+ page=1;
+ render({focus:false});
+});
 root.addEventListener('submit',e=>{
  if(e.target.id==='report-filter'){
   e.preventDefault();
@@ -144,14 +173,14 @@ root.addEventListener('submit',e=>{
   page=1;render({focus:false});
  }
  if(e.target.matches('.search-form')){
-  e.preventDefault();search=new FormData(e.target).get('q');page=1;render();
+  e.preventDefault();const fields=new FormData(e.target);
+  search=fields.get('q');kind=fields.get('type')||'';page=1;render({focus:false});
  }
 });
 
 if(!actor){
  const form=$('#login');
  const note=$('#login-error');
- if(new URL(location.href).searchParams.has('expired')){note.textContent='Sesi berakhir. Silakan masuk kembali.';note.hidden=false;}
  form?.addEventListener('submit',async e=>{
   e.preventDefault();
   const submit=form.querySelector('button[type="submit"]');
@@ -159,15 +188,30 @@ if(!actor){
   try{
    const result=await api('auth/login',{method:'POST',data:Object.fromEntries(new FormData(form))});
    const homes={ADM:'ringkasan',TER:'material',OLH:'lot',MUT:'lot',LEP:'lot',DIS:'distribusi',VER:'distribusi'};
-   location.replace('/#'+homes[result.role]);location.reload();
+   location.replace(route(homes[result.role]));
   }catch(error){note.textContent=error.message||'Gagal masuk.';note.hidden=false;}
   finally{submit.disabled=false;submit.textContent='Masuk';}
  });
 }else{
  $('#end-session').addEventListener('click',async()=>{
-  try{await api('auth/logout',{method:'POST'});location.replace('/');location.reload();}
+  try{await api('auth/logout',{method:'POST'});location.replace('/masuk/');}
   catch(error){toast(error.message||'Gagal keluar.');}
  });
- window.addEventListener('hashchange',()=>render());
- render();
+ bindNavigation(render);
+ render({focus:false});
 }
+
+function updateMaterialFields(form){
+ const fields=form.elements;
+ const allowed=fields.record_kind.value==='EXTERNAL'?['MIXED','SEGREGATED','OTHER_ORGANIC']:['SORTED_FOOD','OTHER_ORGANIC'];
+ for(const option of fields.material_class.options)option.hidden=option.disabled=!allowed.includes(option.value);
+ if(!allowed.includes(fields.material_class.value))fields.material_class.value=allowed[0];
+ const read=value=>/^\d+(?:[.,]\d{1,3})?$/.test(value.trim())?Math.round(Number(value.replace(',','.'))*1000):NaN;
+ const net=read(fields.gross_kg.value)-read(fields.tare_kg.value);
+ fields.namedItem('net-preview').value=Number.isSafeInteger(net)&&net>0
+  ?new Intl.NumberFormat('id-ID',{maximumFractionDigits:3}).format(net/1000)+' kg':'—';
+}
+root.addEventListener('input', event=>{
+ const field=event.target;
+ if(['record_kind','gross_kg','tare_kg'].includes(field.name)&&field.closest('.material-fields'))updateMaterialFields(field.form);
+});
