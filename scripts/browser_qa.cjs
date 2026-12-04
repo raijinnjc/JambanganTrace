@@ -58,6 +58,19 @@ async function capture(browser, viewport, role, items) {
                 await page.keyboard.press('Escape');
                 await page.locator('#context-drawer[open]').waitFor({state:'hidden'});
                 assert.ok(await metric.evaluate(button=>button===document.activeElement));
+                const lot = await lotId(page,'L05');
+                const filters = await page.locator('#report-filter').elementHandle();
+                await page.locator('select[name=lot]').selectOption(lot);
+                await page.locator('[data-stage-id="6"]').getByText('10 kg',{exact:true}).waitFor();
+                assert.ok(await page.locator('#report-filter').evaluate((el,previous)=>el===previous,filters));
+                await page.locator('select[name=period]').selectOption('feb');
+                await page.locator('#records').getByText('Tidak ada rekaman untuk pilihan ini.').waitFor();
+                await page.locator('select[name=period]').selectOption('custom');
+                await page.locator('input[name=dari]').fill('2026-01-01');
+                await page.locator('input[name=sampai]').fill('2026-02-01');
+                await page.locator('input[name=cutoff]').fill('2026-02-01T00:00');
+                await page.getByRole('button',{name:'Terapkan filter'}).click();
+                await page.locator('#records').getByRole('link',{name:'L05'}).waitFor();
             }
         }
     } finally {

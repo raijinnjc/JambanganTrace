@@ -1,13 +1,13 @@
 import {bindNavigation,currentRoute,route} from './navigation.js';
 import {$,actor,api,alert,heading,input,choose,toast} from './common.js';
-import {dashboard} from './dashboard.js';
+import {dashboard,reportDates} from './dashboard.js';
 import {revealChange} from './motion-controller.js';
 import {handleInspection,selectFlowStage} from './interaction.js';
 import {bindCommands} from './forms.js';
 import {materials,lots} from './upstream.js';
 import {distribution} from './downstream.js';
 
-let page=1, search='', kind='', revision=0, activePath='', filters={dari:'2026-01-01',sampai:'2026-02-01',cutoff:'',lot:''};
+let page=1, search='', kind='', revision=0, activePath='', filters={period:'jan',...reportDates('jan'),cutoff:'',lot:''};
 const root=$('#main');
 let reportRequest, hasEntered=false;
 $('.skip').addEventListener('click',event=>{event.preventDefault();root.focus();});
@@ -150,6 +150,21 @@ root.addEventListener('review-latest',async e=>{
   toast('Versi terbaru dimuat. Periksa kembali isian sebelum mengirim.');
  }else toast('Keadaan baru membatasi tindakan ini.');
 });
+root.addEventListener('change',event=>{
+ const field=event.target;
+ const form=field.form;
+ if(form?.id!=='report-filter'||!['period','lot'].includes(field.name))return;
+ const period=form.elements.period.value;
+ form.querySelector('.report-custom').hidden=period!=='custom';
+ if(period==='custom')return;
+ const dates=reportDates(period);
+ form.elements.dari.value=dates.dari;
+ form.elements.sampai.value=dates.sampai;
+ form.elements.cutoff.value='';
+ filters={period,...dates,cutoff:'',lot:form.elements.lot.value};
+ page=1;
+ render({focus:false});
+});
 root.addEventListener('submit',e=>{
  if(e.target.id==='report-filter'){
   e.preventDefault();
@@ -183,7 +198,7 @@ if(!actor){
   catch(error){toast(error.message||'Gagal keluar.');}
  });
  bindNavigation(render);
- render();
+ render({focus:false});
 }
 
 function updateMaterialFields(form){

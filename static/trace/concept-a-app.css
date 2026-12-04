@@ -23,7 +23,11 @@
 .workspace-view .a-intro .filters{background:transparent;border:none;padding:0}
 .workspace-view .a-intro .filters label{width:auto}
 .workspace-view .a-intro .filters .details-button{min-height:39px}
-.workspace-view .supplementary{margin-top:18px}
+.workspace-view .supplementary{margin-top:18px;gap:0}
+.report-custom:not([hidden]){display:flex;flex-wrap:wrap;align-items:end;gap:9px;flex-basis:100%}
+.report-disclosure{border-block-start:1px solid var(--line);padding-block:8px}
+.report-disclosure summary{cursor:pointer;color:var(--muted)}
+.report-disclosure[open] summary{margin-bottom:9px}
 .workspace-view .report-error:empty{display:none}
 .workspace-view .report-error{margin-block:8px}
 .login-brand img{display:block;height:28px;width:auto}
