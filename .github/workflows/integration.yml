@@ -87,6 +87,7 @@ jobs:
           curl --fail --silent --output /dev/null "$JT_QA_LOCAL_BASE/masuk/"
           node scripts/browser_qa.cjs
           node scripts/browser_interactive.cjs
+          JT_QA_INLINE_PREVIEW=1 node scripts/visual_review.cjs
       - name: Package synthetic screenshots and simulator recording
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -95,6 +96,7 @@ jobs:
           path: |
             .runtime/screenshots/*.png
             .runtime/interactive-qa/*.png
+            .runtime/interactive-qa/*.jpg
             .runtime/interactive-qa/Workflow demonstration.webm
           if-no-files-found: ignore
           retention-days: 7
