@@ -115,6 +115,17 @@ class AcceptanceTests(TransactionTestCase):
         Account.objects.filter(alias="ADM").update(is_active=False)
         self.assertEqual(browser.get("/api/v1/auth/me").status_code,401)
 
+    def test_workspace_routes_require_login_and_show_role_navigation(self):
+        self.assertRedirects(Client().get("/material/"), "/masuk/")
+        ter = self.client_for("TER")
+        self.assertContains(ter.get("/material/"), 'href="/material/"')
+        self.assertNotContains(ter.get("/lot/"), 'href="/distribusi/"')
+        verifier = self.client_for("VER B")
+        self.assertContains(verifier.get("/distribusi/"), "VER B")
+        self.assertNotContains(verifier.get("/distribusi/"), 'href="/material/"')
+        self.assertEqual(verifier.get("/api/v1/materials").status_code, 403)
+        self.assertRedirects(verifier.get("/masuk/"), "/ringkasan/")
+
     def test_AC02_external_and_internal_are_separate(self):
         parent=self.post(self.up(value="180"))
         fraction=self.post({**self.up(kind="INTERNAL",value="100",parent=parent),"gross_kg":"110","tare_kg":"10"})
@@ -368,6 +379,8 @@ class AcceptanceTests(TransactionTestCase):
         l=self.lot("L05")
         data=browser.get(f"/api/v1/lots/{l.pk}/timeline").json()["data"]
         self.assertIn("Pemakaian diverifikasi",[event["label"] for event in data])
+        self.assertEqual({event["stage"] for event in data},
+                         {"material", "process", "quality", "release", "distribution", "utilization"})
         a=l.assessments.get()
         forbid=f"/api/v1/evidence/{a.evidence_id}/download?context_type=ASSESSMENT&context_id={a.pk}"
         self.assertEqual(browser.get(forbid).status_code,403)
@@ -458,3 +471,12 @@ class AcceptanceTests(TransactionTestCase):
         connection.close()
         self.assertEqual(effective_used(Receipt.objects.get(pk=received["id"])),7000)
         self.assertEqual(release_gate(self.lot(l.code),db_now())["stock_g"],62000)
+        browser = self.client_for("VER B")
+        trace = browser.get(f"/api/v1/lots/{l.pk}/timeline").json()["data"]
+        self.assertEqual([x["stage"] for x in trace if x["label"] == "Pemakaian diverifikasi"], ["utilization"])
+        day = timezone.localtime(l.started_at).date()
+        summary = browser.get("/api/v1/dashboard", {
+            "dari": day.isoformat(), "sampai": (day + timedelta(days=2)).isoformat(), "lot": str(l.pk),
+        }).json()["data"]
+        recap = summary["recap"]["items"][0]
+        self.assertEqual((recap["dispatched_g"], recap["received_g"], recap["used_g"]), (8000, 8000, 7000))

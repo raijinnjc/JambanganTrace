@@ -13,6 +13,8 @@ const out = path.resolve('.runtime/screenshots');
 async function openSession(browser, viewport, role) {
     const context = await browser.newContext({ viewport });
     const page = await context.newPage();
+    page.errors = [];
+    page.on('pageerror', error => page.errors.push(error.message));
     await page.goto(base);
     await page.getByRole('button', { name: 'Masuk', exact: true }).waitFor();
     if (!role) return { context, page };
@@ -34,6 +36,7 @@ async function get(page, route) {
 async function snapshot(page, width, name) {
     const horizontal = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.ok(horizontal <= 1, name + ': unexpected horizontal overflow');
+    assert.deepEqual(page.errors, [], name + ': browser errors');
     await page.screenshot({ path: path.join(out, width + '-' + name + '.png'), fullPage: true });
 }
 
@@ -43,10 +46,19 @@ async function capture(browser, viewport, role, items) {
         for (const [name, location, expected] of items) {
             const hash = typeof location === 'function' ? await location(page) : location;
             if (hash !== null) {
-                await page.goto(new URL('#' + hash, url).href);
+                await page.goto(new URL('/' + hash + '/', url).href);
                 await page.getByRole('heading', { name: expected }).first().waitFor();
             }
             await snapshot(page, viewport.width, name);
+            if(name==='ringkasan'){
+                const metric=page.locator('.ledger button').nth(5);
+                await metric.click();
+                await page.locator('#context-drawer[open]').waitFor();
+                assert.match(await page.locator('#context-drawer').innerText(), /78[,.]95%/);
+                await page.keyboard.press('Escape');
+                await page.locator('#context-drawer[open]').waitFor({state:'hidden'});
+                assert.ok(await metric.evaluate(button=>button===document.activeElement));
+            }
         }
     } finally {
         await context.close();
@@ -65,6 +77,7 @@ const shipmentId = async (page, code) => {
 };
 const lot = (code, tab) => async page => 'lot/' + await lotId(page, code) + '/' + tab;
 const shipment = code => async page => 'distribusi/' + await shipmentId(page, code);
+const material = async page => 'material/' + (await get(page,'materials?q=M-001')).items[0].id;
 
 (async () => {
     await fs.mkdir(out, { recursive: true });
@@ -74,12 +87,12 @@ const shipment = code => async page => 'distribusi/' + await shipmentId(page, co
             const viewport = {width,height};
             await capture(browser, viewport, null, [['masuk', null, null]]);
             await capture(browser, viewport, 'ADM', [['ringkasan', 'ringkasan', 'Indikator operasional']]);
-            await capture(browser, viewport, 'TER', [['material', 'material', 'Catatan material'], ['material-baru', 'material/baru', 'Draf material']]);
+            await capture(browser, viewport, 'TER', [['material', 'material', 'Catatan material'], ['material-detail', material, 'Asal, timbang dan keputusan'], ['material-baru', 'material/baru', 'Draf material']]);
             await capture(browser, viewport, 'OLH', [['lot', lot('L01', 'ikhtisar'), 'Ringkasan lot'], ['neraca', lot('L04','neraca'), 'Proses dan neraca']]);
             await capture(browser, viewport, 'MUT', [['mutu', lot('L01', 'mutu'), 'Asesmen mutu']]);
             await capture(browser, viewport, 'LEP', [['rilis', lot('L01', 'rilis'), 'Pelepasan kompos'],
                 ['keselamatan', lot('L01', 'aman'), 'Keselamatan lot'], ['koreksi', shipment('K01'), 'Koreksi']]);
-            await capture(browser, viewport, 'DIS', [['terima', shipment('K02'), 'Rekonsiliasi pengiriman']]);
+            await capture(browser, viewport, 'DIS', [['distribusi', 'distribusi', 'Jejak pemanfaatan.'], ['terima', shipment('K02'), 'Rekonsiliasi pengiriman']]);
             await capture(browser, viewport, 'VER B', [['pemakaian', shipment('K01'), 'P01'], ['timeline', lot('L05','riwayat'), 'Riwayat ketertelusuran']]);
             console.log('Screens checked at ' + width + ' px.');
         }
