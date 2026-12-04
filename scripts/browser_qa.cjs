@@ -1,0 +1,88 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+
+const modulePath = process.env.JT_PLAYWRIGHT_MODULE || 'playwright';
+const { chromium } = require(modulePath);
+const base = process.env.JT_QA_LOCAL_BASE;
+assert.ok(base, 'Set JT_QA_LOCAL_BASE to the running local fixture app');
+const url = new URL(base);
+assert.ok(['127.0.0.1', 'localhost'].includes(url.hostname), 'QA only accepts a loopback service');
+const out = path.resolve('.runtime/screenshots');
+
+async function openSession(browser, width, role) {
+    const context = await browser.newContext({ viewport: { width, height: 1040 } });
+    const page = await context.newPage();
+    await page.goto(base);
+    await page.getByRole('button', { name: 'Masuk', exact: true }).waitFor();
+    if (!role) return { context, page };
+    const password = process.env['JT_PASSWORD_' + role.replace(' ', '_')];
+    assert.ok(password, 'Missing password environment variable for ' + role);
+    await page.getByLabel('Alias akun').fill(role);
+    await page.getByLabel('Kata sandi').fill(password);
+    await page.getByRole('button', { name: 'Masuk', exact: true }).click();
+    await page.locator('#workspace').waitFor();
+    return { context, page };
+}
+
+async function get(page, route) {
+    const response = await page.request.get(new URL('/api/v1/' + route, url).href);
+    assert.equal(response.status(), 200, route);
+    return (await response.json()).data;
+}
+
+async function snapshot(page, width, name) {
+    const horizontal = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    assert.ok(horizontal <= 1, name + ': unexpected horizontal overflow');
+    await page.screenshot({ path: path.join(out, width + '-' + name + '.png'), fullPage: true });
+}
+
+async function capture(browser, width, role, items) {
+    const { context, page } = await openSession(browser, width, role);
+    try {
+        for (const [name, location, expected] of items) {
+            const hash = typeof location === 'function' ? await location(page) : location;
+            if (hash !== null) {
+                await page.goto(new URL('#' + hash, url).href);
+                await page.getByRole('heading', { name: expected }).first().waitFor();
+            }
+            await snapshot(page, width, name);
+        }
+    } finally {
+        await context.close();
+    }
+}
+
+const lotId = async (page, code) => {
+    const row = (await get(page, 'lots?q=' + encodeURIComponent(code))).items.find(item => item.code === code);
+    assert.ok(row, 'Fixture lot missing: ' + code);
+    return row.id;
+};
+const shipmentId = async (page, code) => {
+    const row = (await get(page, 'shipments')).items.find(item => item.code === code);
+    assert.ok(row, 'Fixture shipment missing: ' + code);
+    return row.id;
+};
+const lot = (code, tab) => async page => 'lot/' + await lotId(page, code) + '/' + tab;
+const shipment = code => async page => 'distribusi/' + await shipmentId(page, code);
+
+(async () => {
+    await fs.mkdir(out, { recursive: true });
+    const browser = await chromium.launch(process.env.JT_CHROME_BINARY ? { executablePath: process.env.JT_CHROME_BINARY } : {});
+    try {
+        for (const width of [1440, 768, 360]) {
+            await capture(browser, width, null, [['masuk', null, null]]);
+            await capture(browser, width, 'ADM', [['ringkasan', 'ringkasan', 'Indikator operasional']]);
+            await capture(browser, width, 'TER', [['material', 'material', 'Catatan material'], ['material-baru', 'material/baru', 'Draf material']]);
+            await capture(browser, width, 'OLH', [['lot', lot('L01', 'ikhtisar'), 'Ringkasan lot'], ['neraca', lot('L04','neraca'), 'Proses dan neraca']]);
+            await capture(browser, width, 'MUT', [['mutu', lot('L01', 'mutu'), 'Asesmen mutu']]);
+            await capture(browser, width, 'LEP', [['rilis', lot('L01', 'rilis'), 'Pelepasan kompos'],
+                ['keselamatan', lot('L01', 'aman'), 'Keselamatan lot'], ['koreksi', shipment('K01'), 'Koreksi']]);
+            await capture(browser, width, 'DIS', [['terima', shipment('K02'), 'Rekonsiliasi pengiriman']]);
+            await capture(browser, width, 'VER B', [['pemakaian', shipment('K01'), 'P01'], ['timeline', lot('L05','riwayat'), 'Riwayat ketertelusuran']]);
+            console.log('Screens checked at ' + width + ' px.');
+        }
+    } finally {
+        await browser.close();
+    }
+})().catch(error => { console.error(error.message); process.exitCode = 1; });

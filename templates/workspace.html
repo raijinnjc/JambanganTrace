@@ -1,0 +1,51 @@
+{% load static %}
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Jambangan Trace</title>
+<link rel="stylesheet" href="{% static 'trace/tokens.css' %}">
+<link rel="stylesheet" href="{% static 'trace/app.css' %}">
+<link rel="stylesheet" href="{% static 'trace/functional.css' %}">
+<script type="module" src="{% static 'trace/boot.js' %}"></script>
+</head>
+<body>
+<a class="skip" href="#main">Lewati ke konten</a>
+{% if account %}
+  <div class="shell" id="workspace">
+    {% include "sidebar.html" %}
+    <div>
+      <header class="top">
+        <div class="crumb"><span class="mobile-brand">Jambangan Trace</span><strong id="breadcrumbs">Ruang kerja</strong></div>
+        <div class="top-right"><span class="tag">DEMO · DATA SINTETIS</span><strong>{{ account.alias }}</strong><button id="end-session" type="button" class="btn small quiet">Keluar</button></div>
+      </header>
+      <main id="main" class="main" tabindex="-1"><p role="status">Memuat ruang kerja…</p></main>
+    </div>
+  </div>
+{% else %}
+  <main id="main" class="login">
+    <section class="login-side">
+      {% include "brand.html" %}
+      <div><span class="tag">DEMO · DATA SINTETIS</span><h1>Dari bahan sortir hingga pemakaian terverifikasi.</h1><p>Telusuri satu lot dari pengolahan, asesmen mutu, dan putusan pelepasan hingga bukti pemakaian.</p></div>
+      <div class="logo-strip"><span>Material</span><span>Lot</span><span>Mutu</span><span>Pelepasan</span><span>Pemakaian</span></div>
+    </section>
+    <section class="login-box"><div class="stack">
+      <div><h2>Masuk</h2><p class="sub">Compost Traceability &amp; Utilization Verification System</p></div>
+      {% if session_expired %}<div class="alert warn">Sesi berakhir. Silakan masuk kembali.</div>{% endif %}
+      <form id="login" class="stack">
+        <label>Alias akun<input name="alias" autocomplete="username" required maxlength="64"></label>
+        <label>Kata sandi<input name="password" type="password" autocomplete="current-password" required></label>
+        <div class="alert bad" role="alert" id="login-error" hidden></div>
+        <button class="btn primary" type="submit">Masuk</button>
+      </form>
+    </div></section>
+  </main>
+{% endif %}
+{{ account|json_script:"principal" }}
+<div id="notice" class="notice" role="status" aria-live="polite"></div>
+<dialog id="confirm-box" aria-labelledby="confirm-title"><div id="confirm-content"></div></dialog>
+<noscript>Aktifkan JavaScript untuk memakai ruang kerja.</noscript>
+</body>
+</html>

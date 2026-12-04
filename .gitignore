@@ -1,0 +1,9 @@
+.venv/
+.env
+.env.*
+!.env.example
+.runtime/
+private_evidence/
+__pycache__/
+*.pyc
+.DS_Store

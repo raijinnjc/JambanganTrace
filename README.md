@@ -1,0 +1,54 @@
+# Jambangan Trace
+
+Demonstrator privat ketertelusuran kompos dengan data sintetis. Alur menghubungkan material, lot, mutu, pelepasan, kirim, terima, klaim pakai dan verifikasi akun lain.
+
+**Status Fase 04 · implementasi sumber tersedia, runtime terblokir.** Python 3.12.14 tersedia melalui virtual environment proyek. Terminal gagal memperoleh wheel dari PyPI dan PostgreSQL 17 belum tersedia. Percobaan start berhenti pada impor Django. Tidak ada layanan aktif. [Status implementasi dan bukti uji](docs/implementation.md).
+
+## Menjalankan secara lokal setelah prasyarat tersedia
+
+1. Gunakan CPython 3.12 di virtual environment proyek. Instal wheel sesuai lockfile macOS arm64. Sediakan PostgreSQL 17 melalui instalasi lokal yang berwenang. Versi yang dipatok meliputi Django 5.2.20, DRF 3.17.1 dan psycopg 3.3.9. [Django LTS](https://www.djangoproject.com/download/) · [PostgreSQL 17 untuk Homebrew](https://formulae.brew.sh/formula/postgresql@17)
+2. Inisialisasi klaster khusus proyek dan migrasikan basis data yang akan digunakan. Skrip memakai loopback dan port PostgreSQL 55417. Konfigurasi rahasia ditulis di `.runtime/` dengan izin lokal. Role migrasi dan runtime dipisah.
+3. Muat skenario sintetis. Operator memasukkan kata sandi unik minimal 16 karakter untuk setiap alias melalui prompt tersembunyi. Kredensial dapat juga disediakan lewat `JT_PASSWORD_ADM`, `JT_PASSWORD_TER`, `JT_PASSWORD_OLH`, `JT_PASSWORD_MUT`, `JT_PASSWORD_LEP`, `JT_PASSWORD_DIS`, `JT_PASSWORD_VER_A` dan `JT_PASSWORD_VER_B` melalui konfigurasi privat.
+
+```bash
+uv venv --python 3.12
+uv pip sync --require-hashes --only-binary :all: requirements-macos-arm64.lock
+scripts/init_local_db.sh
+set -a
+source .runtime/live.owner.env
+set +a
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py seed_demo live
+scripts/run_local.sh live
+```
+
+`scripts/run_local.sh` menggunakan role runtime dan hanya bind ke loopback port 8017. Stop dengan Ctrl+C. Untuk menghentikan PostgreSQL proyek setelah server ditutup, gunakan `pg_ctl -D .runtime/postgres17 -m fast stop` dari root repo, dengan PostgreSQL 17 pada PATH. Nilai `JT_PG_BIN` bisa menunjuk direktori bin pilihan. Jangan menjalankan skrip pada klaster atau basis data di luar proyek.
+
+## Skenario historis dan pemulihan
+
+Proses yang sama dapat dijalankan dengan `history.owner.env`, `seed_demo history` dan `run_local.sh history`. Kohor tetap 1 Januari hingga 1 Februari 2026 WIB. Untuk varian D11, gunakan konteks `history_receipt` atau `history_usage` dan jalankan `seed_demo history --variant receipt` atau `--variant usage`, masing-masing pada DB yang namanya cocok. Set cutoff 3 Februari untuk varian dan 1 Februari untuk baseline. Skenario live memiliki masa berlaku berdasarkan waktu server saat seed, sedangkan data sejarah tetap memakai periode PRD. Pada Ringkasan live, pilih kohor yang mencakup tanggal transaksi latihan.
+
+Seed menolak database yang sudah terisi. Pemulihan fixture regresi tersedia melalui `scripts/reset_history.sh history jambangan_history` atau pilihan varian dengan nama eksplisit yang sesuai. Perintah ini menghapus basis data regresi yang dikonfirmasi dan membuat ulang fixture. Hentikan app terlebih dahulu. Skrip tidak memaksa penutupan koneksi dan hanya menerima tiga nama regresi. Jangan jalankan reset jika ada catatan latihan yang perlu disimpan. Katalog dedikasi tiap konteks berada di luar static. Skrip pencabutan bukti untuk latihan live menggunakan operator `manage.py revoke_demo_evidence <kode-aktivitas>` dan tidak menyentuh rekaman historis.
+
+## Pengujian dan troubleshooting
+
+```bash
+.venv/bin/python -m unittest tests.test_values -v
+set -a
+source .runtime/test.env
+set +a
+.venv/bin/python manage.py check
+.venv/bin/python manage.py makemigrations --check --dry-run
+.venv/bin/python manage.py test tests -v 2
+```
+
+- Uji PostgreSQL membutuhkan klaster khusus milik proyek. Role `jt_test` membuat DB tes Django yang terisolasi. Suite mencakup cek PostgreSQL `pg_stat_activity` untuk membuktikan sesi kedua menunggu lock.
+- Untuk visual, jalankan app berfixture historis di loopback, sediakan Node dan Playwright beserta peramban, lalu jalankan `node scripts/browser_qa.cjs` dengan `JT_QA_LOCAL_BASE`, variabel kata sandi akun yang relevan dan `JT_PLAYWRIGHT_MODULE` bila memakai Playwright dari lokasi nonstandar. Hasil potret masuk ke `.runtime/screenshots/`. Pemeriksaan keyboard, zoom, validasi form dan fokus dialog dilengkapi secara interaktif saat browser tersedia.
+- Jika PyPI tidak terjangkau, gunakan wheelhouse resmi dan terverifikasi dengan `uv pip sync --no-index --find-links <direktori-wheel> --require-hashes --only-binary :all: requirements-macos-arm64.lock`. Lockfile dirakit dari hash wheel PyPI. Instalasinya belum selesai pada lingkungan pengerjaan.
+- Jika koneksi PostgreSQL gagal, periksa port 55417, skrip inisialisasi, role dan status klaster di `.runtime/`. Jika kueri API gagal dengan tabel hilang, pastikan migrasi dijalankan pada basis data yang sama dengan konfigurasi aplikasi.
+- Jika akses bukti gagal, periksa izin peran, relasi objek, hash dan path pada konfigurasi konteks. Referensi ID bukti saja tidak memberikan akses.
+- Jika server tidak start, jalankan `manage.py check` dan pastikan `JT_SECRET_KEY` berasal dari konfigurasi privat. Aplikasi memerlukan PostgreSQL sejak autentikasi.
+
+## Rujukan
+
+PRD v1.0, Log Audit Fase 01.5, Blueprint Fase 02 dan paket UI/UX Fase 03 tersimpan di vault riset. Aplikasi berada di repositori terpisah. Token dan tata visual diambil dari aset Fase 03. Penggunaan nyata pada fasilitas publik dan hasil lingkungan tidak diklaim.
