@@ -6,6 +6,7 @@ const html = fs.readFileSync(process.argv[2], 'utf8');
 assert.ok(!/<script[^>]+src=|rel="stylesheet"/i.test(html), 'Demo includes external assets');
 const app = {innerHTML: ''};
 const dialogs = {
+    '[name=demo-role]': {value: 'ADM'},
     '#context-drawer': {open: false, showModal() { this.open = true; }},
     '#context-content': {innerHTML: ''},
 };
@@ -27,7 +28,9 @@ function visit(role, hash) {
 for (const [, code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) run(code);
 
 assert.match(app.innerHTML, /SIMULASI · DATA SINTETIS/);
-assert.match(app.innerHTML, /Menuju nilai terverifikasi/);
+assert.match(app.innerHTML, /Jejak lengkap/);
+listeners.click({target: {closest: selector => selector === '[data-action]' ? {dataset: {action: 'choose-role'}} : null}});
+assert.equal(run('role'),'ADM');
 const dash = visit('ADM', 'ringkasan');
 assert.equal([...dash.matchAll(/data-flow-stage/g)].length, 8);
 for (const number of ['415 kg', '380 kg', '75,00%', '25,00%', '66,67%', '88,89%', '78,95%', '13,21%', 'Data belum tersedia']) {

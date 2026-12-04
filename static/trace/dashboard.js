@@ -19,7 +19,7 @@ export function metricBoard(metrics, cutoff){
  const compact=metrics.filter(k=>!highlighted.includes(k.key)).map(k=>'<div><span>'+esc(k.title)+'</span><strong>'+
   esc(k.value)+'</strong>'+inspect(k,'Basis')+'</div>').join('');
  return '<section class="stack"><h2>Indikator operasional</h2><div class="metric-layout"><div class="featured-metrics">'+cards+
-  '</div><div class="metric-lines">'+compact+'</div></div></section>';
+  '</div><details class="metric-lines"><summary>Indikator lainnya</summary>'+compact+'</details></div></section>';
 }
 
 export async function dashboard(filters,page){

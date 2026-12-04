@@ -32,13 +32,8 @@
   <main id="main" class="entrance" tabindex="-1">
     <header class="entrance-top">{% include "brand.html" %}<span class="tag">DEMO · DATA SINTETIS</span></header>
     <div class="entrance-grid">
-      <section class="entrance-copy">
-        <h1>Dari sisa makanan. <span>Menuju nilai terverifikasi.</span></h1>
-        <p>Telusuri bahan, dasar pelepasan kompos, dan pemakaian yang sudah diverifikasi.</p>
-        {% include "trace_mark.html" %}
-      </section>
       <section class="access-card stack">
-        <div><h2>Masuk</h2><p class="sub">Gunakan akun ruang kerja privat.</p></div>
+        <div><h2>Masuk ke ruang kerja</h2><p class="login-instruction">Gunakan akun demo yang telah disiapkan.</p></div>
         {% if session_expired %}<div class="alert warn">Sesi berakhir. Silakan masuk kembali.</div>{% endif %}
         <form id="login" class="stack">
           <label>Alias akun<input name="alias" autocomplete="username" required maxlength="64"></label>
@@ -46,6 +41,11 @@
           <div class="alert bad" role="alert" id="login-error" hidden></div>
           <button class="btn primary" type="submit">Masuk</button>
         </form>
+      </section>
+      <section class="entrance-copy">
+        <h1>Satu lot. <span>Jejak lengkap.</span></h1>
+        <p>Telusuri bahan, dasar pelepasan kompos, dan pemakaian yang sudah diverifikasi.</p>
+        {% include "trace_mark.html" %}
       </section>
     </div>
     <footer class="entrance-foot"><span>Ruang kerja privat</span><span>Material → Lot → Pemakaian</span></footer>

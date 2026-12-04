@@ -1,11 +1,22 @@
-<svg class="entrance-diagram" aria-hidden="true" viewBox="0 0 650 125" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg class="entrance-diagram" aria-hidden="true" viewBox="0 0 620 290" fill="none" xmlns="http://www.w3.org/2000/svg">
 <defs>
-  <pattern id="trace-grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" stroke="#394d40" stroke-width=".7"/></pattern>
-  <linearGradient id="trace-light"><stop stop-color="#478669"/><stop offset="1" stop-color="#bbf79b"/></linearGradient>
+  <pattern id="trace-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" stroke="#456054" stroke-width=".72"/></pattern>
+  <linearGradient id="trace-fill" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#193227"/><stop offset="1" stop-color="#0d1a14"/></linearGradient>
+  <linearGradient id="trace-signal"><stop stop-color="#478669"/><stop offset="1" stop-color="#bbf79b"/></linearGradient>
 </defs>
-<rect x="1" y="1" width="648" height="123" rx="12" fill="url(#trace-grid)" stroke="#35473a"/>
-<path d="M45 49h76l16 21h83l20-27h90l19 27h79l19-23h95l22 23h40" stroke="#607b68" stroke-width="1.5"/>
-<path class="route-highlight" d="M137 70h83l20-27h90l19 27h79l19-23h95l22 23h40" stroke="url(#trace-light)" stroke-width="2"/>
-<g fill="#1c2821" stroke="#bbf79b" stroke-width="1.5"><circle cx="45" cy="49" r="5"/><circle cx="176" cy="70" r="5"/><circle cx="284" cy="43" r="5"/><circle cx="399" cy="70" r="5"/><circle cx="600" cy="70" r="7"/></g>
-<g fill="#a7b6ac" font-family="system-ui,sans-serif" font-size="11"><text x="33" y="103">MATERIAL</text><text x="154" y="103">PROSES</text><text x="267" y="103">MUTU</text><text x="377" y="103">RILIS</text><text x="535" y="103">PAKAI TERVERIFIKASI</text></g>
+<rect x="1" y="1" width="618" height="288" rx="15" fill="url(#trace-fill)" stroke="#456054"/>
+<rect x="2" y="2" width="616" height="286" rx="14" fill="url(#trace-grid)" opacity=".65"/>
+<path d="M52 66h93l45 79h99m-144 0h144m-237 79h93l45-79m99 0h58l37-58h105m-142 58 37 58h105" stroke="#557064" stroke-width="2"/>
+<path class="route-highlight" d="M145 145h202l37-58h105" stroke="url(#trace-signal)" stroke-width="3"/>
+<rect x="37" y="49" width="108" height="36" rx="7" fill="#182c23" stroke="#607d6d"/>
+<rect x="37" y="127" width="108" height="36" rx="7" fill="#182c23" stroke="#607d6d"/>
+<rect x="37" y="206" width="108" height="36" rx="7" fill="#182c23" stroke="#607d6d"/>
+<rect x="256" y="116" width="91" height="58" rx="10" fill="#20382b" stroke="#bbf79b" stroke-width="1.5"/>
+<rect x="489" y="65" width="93" height="44" rx="8" fill="#bbf79b"/>
+<rect x="489" y="182" width="93" height="44" rx="8" fill="#182c23" stroke="#607d6d"/>
+<g font-family="system-ui,sans-serif" font-weight="600" font-size="13" text-anchor="middle">
+<g fill="#c4d6cb"><text x="90" y="72">Material</text><text x="90" y="150">Mutu</text><text x="90" y="229">Neraca</text><text x="535" y="209">Diterima</text></g>
+<text x="301" y="150" fill="#e4f3ea">Lot kompos</text><text x="535" y="92" fill="#153c30">Pakai sah</text>
+</g>
+<circle cx="190" cy="145" r="5" fill="#bbf79b"/><circle cx="384" cy="87" r="4" fill="#bbf79b"/>
 </svg>

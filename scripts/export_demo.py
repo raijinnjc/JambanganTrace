@@ -34,14 +34,13 @@ def build(page):
     diagram = json.dumps((ROOT / "templates" / "trace_mark.html").read_text().strip())
     page = replace_section(page, "function login(){", "function shell(", """function login(){
  return '<main class="entrance" id="main"><header class="entrance-top">'+brand()+'<span class="tag">SIMULASI · DATA SINTETIS</span></header>'+
- '<div class="entrance-grid"><section class="entrance-copy"><h1>Dari sisa makanan. <span>Menuju nilai terverifikasi.</span></h1>'+
- '<p>Telusuri bahan, dasar pelepasan kompos, dan pemakaian yang sudah diverifikasi.</p>'+TRACE_MARK+'</section>'+
- '<section class="access-card stack"><div><h2>Masuk</h2><p class="sub">Perubahan disimpan sementara di sesi browser.</p></div>'+
- (issue?alert(esc(issue),'warn'):'')+'<details class="sim" open><summary>Pilih peran untuk mulai</summary><div class="actions">'+
- Object.keys(JT.roles).map(r=>btn('as:'+r,r,'small')).join('')+'</div></details><details class="sim"><summary>Uji formulir masuk</summary>'+
- '<form id="login-form" class="stack">'+field('alias','Alias demo','text','',{autocomplete:'username',hint:'ADM, TER, OLH, MUT, LEP, DIS, VER A atau VER B.'})+
+ '<div class="entrance-grid"><section class="access-card stack"><div><h2>Buka demo</h2><p class="login-instruction">Pilih peran untuk mencoba ruang kerja. Perubahan hanya berlaku dalam sesi browser.</p></div>'+
+ (issue?alert(esc(issue),'warn'):'')+'<div class="stack">'+field('demo-role','Peran','select','ADM',{values:Object.entries(JT.roles).map(([k,v])=>[k,v])})+btn('choose-role','Buka ruang kerja','primary')+
+ '</div><details class="sim"><summary>Uji formulir masuk</summary><form id="login-form" class="stack">'+
+ field('alias','Alias demo','text','',{autocomplete:'username',hint:'ADM, TER, OLH, MUT, LEP, DIS, VER A atau VER B.'})+
  field('password','Kata sandi latihan','password','',{autocomplete:'current-password',hint:'Gunakan demo untuk simulasi.'})+
- '<button class="btn primary" type="submit">Masuk</button></form></details></section></div>'+
+ '<button class="btn primary" type="submit">Masuk</button></form></details></section>'+
+ '<section class="entrance-copy"><div><h1>Satu lot. <span>Jejak lengkap.</span></h1><p>Telusuri bahan, dasar pelepasan kompos, dan pemakaian yang sudah diverifikasi.</p></div>'+TRACE_MARK+'</section></div>'+
  '<footer class="entrance-foot"><span>Prototipe desain offline</span><span>Material → Lot → Pemakaian</span></footer></main>';
 }
 """)
@@ -74,6 +73,7 @@ def build(page):
     page = replace_once(page, "berwenang.'))+steps(events)", "berwenang.'))+traceGraph(events.map(([time,label,detail])=>"
                         "({label,event_at:time,posted_at:time,code:detail})),time=>time)+'<details open><summary>Urutan kejadian</summary>'+steps(events)+'</details>'")
     page = replace_once(page, " const b=e.target.closest('[data-action]');", " if(handleInspection(e))return;\n const b=e.target.closest('[data-action]');")
+    page = replace_once(page, " if(kind==='as'){", " if(kind==='choose-role'){authorizeSwitch(document.querySelector('[name=demo-role]').value);return}\n if(kind==='as'){")
     modules = "\n".join(bundle_module(name) for name in ("visuals.js", "dashboard.js", "interaction.js"))
     # Only dashboard-independent shared functions enter the offline build.
     modules = replace_section(modules, "async function dashboard(filters", "function inspect(", "")
