@@ -1,0 +1,27 @@
+.entrance{
+ --entrance-text:var(--jt-light);
+ min-height:100dvh;padding:clamp(20px,4vw,62px);
+ background:radial-gradient(ellipse at 19% 73%,#213c2c 0%,transparent 46%),var(--jt-obsidian);
+ color:var(--entrance-text);display:grid;grid-template-rows:auto 1fr auto;gap:clamp(22px,4vh,45px);isolation:isolate
+}
+.entrance-top,.entrance-foot{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:12px}
+.entrance .brand,.entrance a{color:var(--jt-light)}
+.entrance .brand small,.entrance .sub,.entrance-foot{color:var(--jt-light-muted)}
+.entrance-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(274px,.75fr);align-items:center;gap:clamp(22px,5vw,90px);max-width:1470px;width:100%;margin:auto}
+.entrance-copy{min-width:0;display:grid;gap:clamp(13px,2vw,25px)}
+.entrance h1{font:680 clamp(38px,7.4vw,116px)/.88 var(--jt-display);letter-spacing:-.067em;max-width:13ch;text-wrap:balance}
+.entrance h1 span{display:block;color:var(--jt-lime)}
+.entrance-copy p{max-width:45ch;color:var(--jt-light-muted);font-size:clamp(14px,1.25vw,18px)}
+.entrance-diagram{max-width:710px;width:100%;height:auto;display:block;overflow:visible}
+.entrance-foot{border-top:1px solid var(--jt-dark-line);padding-top:12px;font-size:12px}
+.access-card{max-width:430px;width:100%;justify-self:end;min-width:0;background:var(--jt-dark);border:1px solid var(--jt-lit-line);border-radius:12px;padding:clamp(18px,3vw,38px)}
+.access-card h2{font-size:clamp(23px,3vw,36px);color:var(--jt-light)}
+.access-card form{margin-top:9px}
+.access-card input{color:var(--jt-light);background:var(--jt-obsidian);border-color:var(--jt-lit-line);min-height:46px}
+.access-card label{color:var(--jt-light)}
+.access-card .btn.primary{color:var(--jt-obsidian);background:var(--jt-lime);border-color:var(--jt-lime);justify-self:stretch}
+.access-card .btn.primary:hover{background:var(--jt-light)}
+.access-card .btn:not(.primary){color:var(--jt-light);background:var(--jt-raised);border-color:var(--jt-lit-line)}
+.access-card details summary{color:var(--jt-lime)}
+.access-card .field-error{color:var(--red-bg)}
+@media(max-width:760px){.entrance-grid{grid-template-columns:minmax(0,1fr)}.access-card{justify-self:start}.entrance h1{max-width:16ch}.entrance-diagram{max-height:158px;width:auto;max-width:100%}}

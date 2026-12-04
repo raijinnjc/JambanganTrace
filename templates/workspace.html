@@ -9,6 +9,10 @@
 <link rel="stylesheet" href="{% static 'trace/tokens.css' %}">
 <link rel="stylesheet" href="{% static 'trace/app.css' %}">
 <link rel="stylesheet" href="{% static 'trace/functional.css' %}">
+<link rel="stylesheet" href="{% static 'trace/identity.css' %}">
+<link rel="stylesheet" href="{% static 'trace/entrance.css' %}">
+<link rel="stylesheet" href="{% static 'trace/operations.css' %}">
+<link rel="stylesheet" href="{% static 'trace/motion.css' %}">
 <script type="module" src="{% static 'trace/boot.js' %}"></script>
 </head>
 <body>
@@ -25,26 +29,31 @@
     </div>
   </div>
 {% else %}
-  <main id="main" class="login">
-    <section class="login-side">
-      {% include "brand.html" %}
-      <div><span class="tag">DEMO · DATA SINTETIS</span><h1>Dari bahan sortir hingga pemakaian terverifikasi.</h1><p>Telusuri satu lot dari pengolahan, asesmen mutu, dan putusan pelepasan hingga bukti pemakaian.</p></div>
-      <div class="logo-strip"><span>Material</span><span>Lot</span><span>Mutu</span><span>Pelepasan</span><span>Pemakaian</span></div>
-    </section>
-    <section class="login-box"><div class="stack">
-      <div><h2>Masuk</h2><p class="sub">Compost Traceability &amp; Utilization Verification System</p></div>
-      {% if session_expired %}<div class="alert warn">Sesi berakhir. Silakan masuk kembali.</div>{% endif %}
-      <form id="login" class="stack">
-        <label>Alias akun<input name="alias" autocomplete="username" required maxlength="64"></label>
-        <label>Kata sandi<input name="password" type="password" autocomplete="current-password" required></label>
-        <div class="alert bad" role="alert" id="login-error" hidden></div>
-        <button class="btn primary" type="submit">Masuk</button>
-      </form>
-    </div></section>
+  <main id="main" class="entrance" tabindex="-1">
+    <header class="entrance-top">{% include "brand.html" %}<span class="tag">DEMO · DATA SINTETIS</span></header>
+    <div class="entrance-grid">
+      <section class="entrance-copy">
+        <h1>Dari sisa makanan. <span>Menuju nilai terverifikasi.</span></h1>
+        <p>Telusuri bahan, dasar pelepasan kompos, dan pemakaian yang sudah diverifikasi.</p>
+        {% include "trace_mark.html" %}
+      </section>
+      <section class="access-card stack">
+        <div><h2>Masuk</h2><p class="sub">Gunakan akun ruang kerja privat.</p></div>
+        {% if session_expired %}<div class="alert warn">Sesi berakhir. Silakan masuk kembali.</div>{% endif %}
+        <form id="login" class="stack">
+          <label>Alias akun<input name="alias" autocomplete="username" required maxlength="64"></label>
+          <label>Kata sandi<input name="password" type="password" autocomplete="current-password" required></label>
+          <div class="alert bad" role="alert" id="login-error" hidden></div>
+          <button class="btn primary" type="submit">Masuk</button>
+        </form>
+      </section>
+    </div>
+    <footer class="entrance-foot"><span>Ruang kerja privat</span><span>Material → Lot → Pemakaian</span></footer>
   </main>
 {% endif %}
 {{ account|json_script:"principal" }}
 <div id="notice" class="notice" role="status" aria-live="polite"></div>
+<dialog id="context-drawer" class="context-drawer" aria-labelledby="context-title"><div class="stack" id="context-content"></div></dialog>
 <dialog id="confirm-box" aria-labelledby="confirm-title"><div id="confirm-content"></div></dialog>
 <noscript>Aktifkan JavaScript untuk memakai ruang kerja.</noscript>
 </body>
