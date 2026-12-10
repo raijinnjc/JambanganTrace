@@ -4,6 +4,16 @@ const attentionLabels={
  MASS:'Selisih neraca', QUALITY_DRAFT:'Draf asesmen belum diajukan', RELEASE:'Pelepasan menunggu putusan',
  RECEIPT:'Sisa penerimaan terbuka', USE:'Klaim menunggu verifikasi',
 };
+const questions={
+ A:'Berapa lot selesai yang asal bahan dan prosesnya tercatat lengkap?',
+ B:'Berapa lot yang seluruh rantainya sudah diverifikasi?',
+ C:'Berapa lot yang memiliki putusan mutu yang masih berlaku?',
+ D:'Berapa lot yang memenuhi profil mutu demonstrasi?',
+ E:'Berapa bagian kompos yang telah dikirim dari kapasitas persetujuan pertama?',
+ F:'Berapa bagian kompos yang diterima telah terbukti digunakan?',
+ G:'Berapa bagian berat masukan proses yang tercatat sebagai residu padat?',
+ H:'Berapa biaya tercatat per kilogram kompos yang sesuai dan terbukti digunakan?',
+};
 const stages=[
  ['external_g','Masuk eksternal','Neto berdasarkan tanggal timbang.'],
  ['internal_g','Fraksi internal','Bahan hasil sortir pada kohor timbang.'],
@@ -38,7 +48,7 @@ function flow(cards,period,selected,lot){
 
 function ledger(metrics,cutoff){
  return '<section data-report-part="ledger" id="indicators"><h2>Indikator operasional</h2><div class="ledger">'+metrics.map(k=>{
-  const data={title:k.title,description:k.formula,items:[['Hasil',k.value],['Pembilang',k.numerator??'Data belum tersedia'],
+  const data={title:k.title,description:questions[k.key],items:[['Hasil',k.value],['Cara hitung',k.formula],['Pembilang',k.numerator??'Data belum tersedia'],
    ['Penyebut',k.denominator??'Data belum tersedia'],['Satuan basis',k.basis_unit],['Satuan hasil',k.unit],
    ['Kohor',k.basis],['Batas waktu data',cutoff],['Cakupan',k.coverage]]};
   return '<button type="button" data-inspect="'+esc(JSON.stringify(data))+'"><span>'+esc(k.key)+'</span><span>'+esc(k.title)+

@@ -4,6 +4,8 @@ const {chromium} = require(process.env.JT_PLAYWRIGHT_MODULE || 'playwright');
 
 const base = path.resolve('.runtime');
 const sets = {
+    'experience-desktop': ['intro','journey','spatial'].map(name=>['experience-qa','django-1440-'+name]),
+    'experience-mobile': ['intro','journey','spatial'].map(name=>['experience-qa','offline-360-'+name]),
     'dashboard-desktop': [['interactive-qa','1440-approved'],['screenshots','1440-ringkasan']],
     'dashboard-mobile': [['interactive-qa','390-approved'],['screenshots','390-ringkasan']],
     'operations-desktop': ['masuk','material','material-detail','lot','neraca','mutu','rilis','keselamatan',

@@ -88,7 +88,7 @@
 .ex-preview-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; align-items: baseline; margin-bottom: 1.1rem; }
 .ex-preview-head h2 { margin: 0; font-size: 1.4rem; }
 .ex-flow { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); border: 1px solid var(--line); }
-.ex-flow button { min-width: 0; text-align: start; min-height: 5.6rem; background: var(--bg); color: var(--ink); border: 1px solid var(--line); padding: .6rem; transition: background var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard); }
+.ex-flow button { min-width: 0; text-align: start; overflow-wrap: anywhere; min-height: 5.6rem; background: var(--bg); color: var(--ink); border: 1px solid var(--line); padding: .6rem; transition: background var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard); }
 .ex-flow button[aria-pressed="true"] { background: var(--soft); color: var(--accent); }
 .ex-icon { width: 1.6rem; height: 1.6rem; display: block; color: var(--accent); margin-bottom: .4rem; }
 .ex-read { padding-block: 1rem; min-height: 7rem; }
@@ -120,7 +120,7 @@
 .ex-map-toolbar select { min-height: 44px; }
 .ex-mapgrid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr); gap: 1rem; }
 .ex-canvas { width: 100%; min-height: 13rem; max-height: 27rem; display: block; border: 1px solid var(--line); background: radial-gradient(var(--line) 1px, transparent 1px) 0 0/14px 14px, var(--bg); color: var(--muted); }
-.ex-canvas text { fill: currentColor; font: 21px system-ui,sans-serif; pointer-events: none; paint-order: stroke; stroke: var(--bg); stroke-width: 5px; }
+.ex-canvas text { fill: currentColor; font: 21px system-ui, sans-serif; pointer-events: none; paint-order: stroke; stroke: var(--bg); stroke-width: 5px; }
 .ex-canvas [data-feature] { cursor: pointer; }
 .ex-canvas [data-feature]:focus-visible { outline: none; }
 .ex-canvas [data-feature]:focus-visible .ex-target, .ex-canvas [aria-pressed="true"] .ex-target { stroke: var(--focus); stroke-width: 4; }
