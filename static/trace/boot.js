@@ -6,6 +6,31 @@ import {handleInspection,selectFlowStage} from './interaction.js';
 import {bindCommands} from './forms.js';
 import {materials,lots} from './upstream.js';
 import {distribution} from './downstream.js';
+import {mountSpatial, spatialMarkup} from './spatial.js';
+
+const loadedMaps = new WeakSet();
+function loadSpatial(node, signal) {
+ if(loadedMaps.has(node)) return;
+ loadedMaps.add(node);
+ node.innerHTML='<p role="status">Memuat catatan lokasi…</p>';
+ const cutoff=node.dataset.cutoff ? '?cutoff='+encodeURIComponent(node.dataset.cutoff):'';
+ api('lots/'+node.dataset.lotId+'/spatial'+cutoff,{signal}).then(data=>{
+  if(!node.isConnected)return;
+  node.innerHTML=spatialMarkup()+'<p class="ex-note">Batas waktu data '+esc(new Intl.DateTimeFormat('id-ID',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Jakarta'}).format(new Date(data.cutoff)))+' WIB.</p>';
+  mountSpatial(node.querySelector('[data-spatial]'),data);
+ },error=>{
+  loadedMaps.delete(node);
+  if(node.isConnected&&error.name!=='AbortError')node.innerHTML=alert(error.message,'warn')+'<button class="ex-btn" type="button" data-map-retry>Coba lagi</button>';
+ });
+}
+function mountWorkspaceMaps(container, signal) {
+ for(const node of container.querySelectorAll('[data-workspace-map]')){
+  if(loadedMaps.has(node))continue;
+  const disclosure=node.closest('details');
+  if(!disclosure || disclosure.open)loadSpatial(node,signal);
+  else disclosure.addEventListener('toggle',()=>{if(disclosure.open)loadSpatial(node,signal);});
+ }
+}
 
 let page=1, search='', kind='', revision=0, activePath='', filters={period:'jan',...reportDates('jan'),cutoff:'',lot:''};
 const root=$('#main');
@@ -62,6 +87,7 @@ async function render({focus=true}={}){
     }
     revealChange(part);
    }
+   mountWorkspaceMaps(root);
    return;
   }
   if(nextReport&&!hasEntered){
@@ -100,6 +126,7 @@ async function render({focus=true}={}){
    for(const fields of root.querySelectorAll('.material-fields'))updateMaterialFields(fields.closest('form'));
    if(focus)$('#page-title')?.focus({preventScroll:true});
   }
+  mountWorkspaceMaps(root);
  }catch(error){
   if(seq!==revision||error.name==='AbortError')return;
   const reportError=root.querySelector('.report-error');
@@ -113,6 +140,8 @@ function keepValues(form){
  return {index,values:[...new FormData(form)],rows:form.querySelectorAll('.allocation-row').length};
 }
 root.addEventListener('click',e=>{
+ const mapRetry=e.target.closest('[data-map-retry]');
+ if(mapRetry){loadSpatial(mapRetry.closest('[data-workspace-map]'));return;}
  if(handleInspection(e))return;
  const retry=e.target.closest('.retry-view');
  if(retry){render();return;}

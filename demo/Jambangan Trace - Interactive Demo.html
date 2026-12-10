@@ -71,8 +71,132 @@
 @media(max-width:760px){.demo-page .a-stages{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:430px){.demo-page .a-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+.experience { margin: 0; }
+.experience .mast .wrap { gap: clamp(.6rem, 2vw, 2rem); }
+.experience .mast .nav { margin-inline: auto; }
+.ex-login { white-space: nowrap; font-size: .82rem; }
+.ex-skip { position: fixed; z-index: 20; top: .5rem; left: .5rem; background: var(--bg); padding: .75rem; transform: translateY(-150%); }
+.ex-skip:focus { transform: none; }
+.ex-hero { display: grid; grid-template-columns: 1.07fr 1fr; align-items: center; gap: clamp(1.5rem, 4vw, 5rem); padding-block: clamp(3.5rem, 8vw, 8rem); }
+.ex-hero h1, .ex-pagehead h1 { font-size: clamp(2.55rem, 5.8vw, 6.3rem); letter-spacing: -.075em; line-height: .98; margin: 0 0 1.3rem; text-wrap: balance; }
+.ex-hero p, .ex-pagehead p, .ex-split p { color: var(--muted); max-width: 60ch; line-height: 1.65; margin-block: 0 1rem; }
+.ex-actions { display: flex; gap: .8rem 1.4rem; flex-wrap: wrap; align-items: center; margin-block: 1.5rem 1rem; }
+.ex-primary { display: inline-flex; align-items: center; gap: 1.25rem; padding: .78rem 1.2rem; border-radius: .25rem; background: var(--accent); color: var(--bg); font-weight: 700; min-height: 44px; }
+.ex-primary:hover { color: var(--bg); background: var(--focus); }
+.ex-note { color: var(--muted); font-size: .82rem; }
+.ex-preview { min-width: 0; border: 1px solid var(--line); background: radial-gradient(var(--line) 1px, transparent 1px) 0 0/15px 15px, var(--surface); padding: clamp(1rem, 3vw, 2.2rem); }
+.ex-preview-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; align-items: baseline; margin-bottom: 1.1rem; }
+.ex-preview-head h2 { margin: 0; font-size: 1.4rem; }
+.ex-flow { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); border: 1px solid var(--line); }
+.ex-flow button { min-width: 0; text-align: start; min-height: 5.6rem; background: var(--bg); color: var(--ink); border: 1px solid var(--line); padding: .6rem; transition: background var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard); }
+.ex-flow button[aria-pressed="true"] { background: var(--soft); color: var(--accent); }
+.ex-icon { width: 1.6rem; height: 1.6rem; display: block; color: var(--accent); margin-bottom: .4rem; }
+.ex-read { padding-block: 1rem; min-height: 7rem; }
+.ex-read strong { display: block; font-size: 1.25rem; margin-bottom: .35rem; }
+.ex-read p { margin: 0; }
+.ex-split { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.7fr); gap: 1rem clamp(1rem, 6vw, 6rem); padding-block: clamp(2rem, 5vw, 4rem); border-top: 1px solid var(--line); }
+.ex-split h2 { font-size: clamp(1.6rem, 3vw, 3.2rem); letter-spacing: -.055em; line-height: 1.04; margin: 0 0 .65rem; text-wrap: balance; }
+.ex-stages { list-style: none; padding: 0; margin: 0; }
+.ex-stages li { display: grid; grid-template-columns: 1.75rem 1fr; gap: .75rem; align-items: start; border-bottom: 1px solid var(--line); padding-block: .7rem; }
+.ex-stages p { margin: .28rem 0 0; }
+.ex-pagehead { padding-block: clamp(2.5rem, 6vw, 5rem) 1rem; }
+.ex-footer { border-top: 1px solid var(--line); padding-block: 1.2rem; color: var(--muted); font-size: .82rem; margin-top: 2.3rem; }
+.ex-stepper, .ex-report { min-width: 0; padding-bottom: 1rem; }
+.ex-timeline { display: flex; flex-wrap: wrap; gap: .4rem; margin-block: 1rem; }
+.ex-btn, .ex-timeline button { min-height: 44px; padding: .48rem .72rem; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: .2rem; }
+.ex-btn:hover, .ex-timeline button:hover { border-color: var(--accent); }
+.ex-btn[aria-pressed="true"], .ex-timeline button[aria-current="step"] { border-color: var(--accent); color: var(--accent); }
+.ex-btn:disabled { color: var(--muted); opacity: .65; cursor: default; }
+.ex-step { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.4rem; padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--line); background: var(--surface); margin-block: .8rem; }
+.ex-step h2 { font-size: clamp(1.4rem, 3vw, 2.3rem); margin: .4rem 0; letter-spacing: -.05em; }
+.ex-step p { line-height: 1.55; }
+.ex-facts { margin: 0; }
+.ex-facts div { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; padding: .65rem 0; border-bottom: 1px solid var(--line); }
+.ex-facts dt { color: var(--muted); }
+.ex-facts dd { margin: 0; text-align: end; overflow-wrap: anywhere; }
+.ex-map { margin-block: 1rem; }
+.ex-map-toolbar, .ex-layers { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-bottom: .65rem; }
+.ex-map-toolbar label, .ex-layers label { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; }
+.ex-map-toolbar select { min-height: 44px; }
+.ex-mapgrid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr); gap: 1rem; }
+.ex-canvas { width: 100%; min-height: 13rem; max-height: 27rem; display: block; border: 1px solid var(--line); background: radial-gradient(var(--line) 1px, transparent 1px) 0 0/14px 14px, var(--bg); color: var(--muted); }
+.ex-canvas text { fill: currentColor; font: 21px system-ui,sans-serif; pointer-events: none; paint-order: stroke; stroke: var(--bg); stroke-width: 5px; }
+.ex-canvas [data-feature] { cursor: pointer; }
+.ex-canvas [data-feature]:focus-visible { outline: none; }
+.ex-canvas [data-feature]:focus-visible .ex-target, .ex-canvas [aria-pressed="true"] .ex-target { stroke: var(--focus); stroke-width: 4; }
+.ex-canvas .ex-link { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.ex-canvas .ex-unverified { stroke: var(--warning); stroke-dasharray: 5 5; }
+.ex-map-list { min-width: 0; }
+.ex-map-list ul { margin: .35rem 0 1rem; padding: 0; list-style: none; }
+.ex-map-list button { width: 100%; text-align: start; overflow-wrap: anywhere; }
+.ex-map-list h3 { margin: .3rem 0; }
+.ex-map-list p { margin: .3rem 0; }
+.ex-unmapped { color: var(--warning); }
+.ex-results { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 1rem; margin-block: 1rem; }
+.ex-results button { margin: .25rem .25rem .25rem 0; }
+.ex-kpi { width: 100%; text-align: start; margin: 0; }
+.ex-kpi b { float: inline-end; }
+.ex-map-grid-label { color: var(--muted); }
+[hidden] { display: none !important; }
+@media (max-width: 850px) {
+  .ex-hero, .ex-split, .ex-mapgrid, .ex-step, .ex-results { grid-template-columns: minmax(0,1fr); }
+  .ex-hero { gap: 1.6rem; }
+}
+@media (max-width: 660px) {
+  .experience .mast .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; }
+  .experience .mast .nav { flex-basis: 100%; order: 3; margin: 0; }
+  .experience .mast .nav a { padding-inline: .45rem; }
+  .ex-canvas { min-height: 10rem; }
+}
+
 </style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMiIgZmlsbD0iIzBCMTAwRSIvPjxwYXRoIGZpbGw9IiNDMkYzOUMiIGQ9Ik04IDhINTZWMjBIMzhWNDNRMzggNTYgMjUgNTZIOFY0NEgyNFEyNiA0NCAyNiA0MVYyMEg4WiIgLz48cGF0aCBmaWxsPSIjQzJGMzlDIiBkPSJNNDQgMjZINTZWNTZINDRaIiAvPjwvc3ZnPg=="></head>
-<body data-concept="a"><a class="skip" href="#main">Lewati ke konten</a><div id="app"></div>
+<body data-concept="a"><a class="skip" href="#main">Lewati ke konten</a><div class="experience" id="offline-experience">
+    <header class="mast"><div class="wrap">
+    <a href="#intro" aria-label="Jambangan Trace · Beranda"><picture class="brand">
+    <source media="(max-width:660px)" srcset="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48cGF0aCBmaWxsPSIjQzJGMzlDIiBkPSJNOCA4SDU2VjIwSDM4VjQzUTM4IDU2IDI1IDU2SDhWNDRIMjRRMjYgNDQgMjYgNDFWMjBIOFoiIC8+PHBhdGggZmlsbD0iI0MyRjM5QyIgZD0iTTQ0IDI2SDU2VjU2SDQ0WiIgLz48L3N2Zz4=">
+    <img width="175" height="28" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNjQiIHdpZHRoPSI0MDAiIGhlaWdodD0iNjQiPjxwYXRoIGZpbGw9IiNDMkYzOUMiIGQ9Ik04IDhINTZWMjBIMzhWNDNRMzggNTYgMjUgNTZIOFY0NEgyNFEyNiA0NCAyNiA0MVYyMEg4WiIgLz48cGF0aCBmaWxsPSIjQzJGMzlDIiBkPSJNNDQgMjZINTZWNTZINDRaIiAvPjxnIGZpbGw9IiNGMkY1RUUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDc2IDQ1KSBzY2FsZSgwLjAxOTUzMTI1IC0wLjAxOTUzMTI1KSI+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAwKSIgZD0iTTUzNiAtMjFDODI4IC0yMSAxMDE0IDE0MyAxMDE0IDQzOFYxNDkwSDc0OVY0NDFDNzQ5IDI4OCA2NjUgMjA1IDUzMyAyMDVDNDAyIDIwNSAzMTggMjg4IDMxOCA0NDFWNTM2SDY0VjQ0MkM2NCAxNDQgMjQ4IC0yMSA1MzYgLTIxWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEwODkgMCkiIGQ9Ik00MzQgLTE3QzYwNiAtMTcgNjk1IDU1IDc0NSAxNDlINzQ5VjBIOTk3VjcyMEM5OTcgOTQwIDgzNCAxMDc3IDU1OSAxMDc3QzI4MyAxMDc3IDExMSA5MzggOTkgNzI4SDM0MkMzNDkgODE3IDQzMSA4ODEgNTU0IDg4MUM2NzUgODgxIDc0NyA4MTcgNzQ3IDcyN1Y3MTlDNzQ3IDY0NyA2ODAgNjQ0IDQ4NCA2MjJDMjY2IDU5OSA2OSA1NDAgNjkgMzAwQzY5IDg5IDIyNCAtMTcgNDM0IC0xN1pNNDk2IDE3MEMzODYgMTcwIDMxNSAyMTkgMzE1IDMwMkMzMTUgMzk4IDQwNyA0MzcgNTE1IDQ1M0M2MTkgNDY5IDcxNyA0ODUgNzQ4IDUwNVYzOTFDNzQ4IDI2OCA2NjEgMTcwIDQ5NiAxNzBaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjE3NCAwKSIgZD0iTTExMiAwSDM2NFY2MzBDMzY0IDc4MSA0NjEgODYzIDU3NSA4NjNDNjg3IDg2MyA3NjcgNzg4IDc2NyA2NzNWMEgxMDEyVjY0OEMxMDEyIDc3NCAxMDkxIDg2MyAxMjE5IDg2M0MxMzI3IDg2MyAxNDE1IDgwMSAxNDE1IDY2MVYwSDE2NjhWNjk3QzE2NjggOTQ1IDE1MTQgMTA3NyAxMzE0IDEwNzdDMTE2MCAxMDc3IDEwMzQgOTk5IDk3OCA4NzdDOTM0IDk5OCA4MTcgMTA3NyA2NzQgMTA3N0M1NDEgMTA3NyA0MjAgMTAwOSAzNTYgODczVjEwNTZIMTEyWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM5MzAgMCkiIGQ9Ik02ODIgLTIxQzk1OCAtMjEgMTEzOSAyMDAgMTEzOSA1MjlDMTEzOSA4NTQgOTU1IDEwNzcgNjgzIDEwNzdDNTQ2IDEwNzcgNDM0IDEwMjIgMzY2IDkwNkgzNjRWMTQ5MEgxMTJWMEgzNjBWMTYxSDM2MkM0MjggMzkgNTQ0IC0yMSA2ODIgLTIxWk02MjMgMTkwQzQ1OCAxOTAgMzUwIDMyMyAzNTAgNTI5QzM1MCA3MzQgNDU4IDg2OCA2MjMgODY4Qzc3OSA4NjggODg0IDc0NyA4ODQgNTI5Qzg4NCAzMTAgNzc5IDE5MCA2MjMgMTkwWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUxMDkgMCkiIGQ9Ik00MzQgLTE3QzYwNiAtMTcgNjk1IDU1IDc0NSAxNDlINzQ5VjBIOTk3VjcyMEM5OTcgOTQwIDgzNCAxMDc3IDU1OSAxMDc3QzI4MyAxMDc3IDExMSA5MzggOTkgNzI4SDM0MkMzNDkgODE3IDQzMSA4ODEgNTU0IDg4MUM2NzUgODgxIDc0NyA4MTcgNzQ3IDcyN1Y3MTlDNzQ3IDY0NyA2ODAgNjQ0IDQ4NCA2MjJDMjY2IDU5OSA2OSA1NDAgNjkgMzAwQzY5IDg5IDIyNCAtMTcgNDM0IC0xN1pNNDk2IDE3MEMzODYgMTcwIDMxNSAyMTkgMzE1IDMwMkMzMTUgMzk4IDQwNyA0MzcgNTE1IDQ1M0M2MTkgNDY5IDcxNyA0ODUgNzQ4IDUwNVYzOTFDNzQ4IDI2OCA2NjEgMTcwIDQ5NiAxNzBaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjE5NCAwKSIgZD0iTTM2NCA1OTdDMzY0IDc3NyA0NjMgODU2IDU5NSA4NTZDNzMwIDg1NiA4MDggNzc1IDgwOCA2MjBWMEgxMDYxVjY2MEMxMDYxIDkzMSA5MDUgMTA3NyA2ODQgMTA3N0M1MzkgMTA3NyA0MzIgMTAxMyAzNjAgODk0VjEwNTZIMTEyVjBIMzY0WiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDczNDQgMCkiIGQ9Ik01OTEgLTQzMkM4NzcgLTQzMiAxMDkwIC0zMDAgMTA5MCAyN1YxMDU2SDg0MVY4OTlIODQwQzc3MCAxMDIwIDY1NSAxMDc3IDUxOCAxMDc3QzI0NyAxMDc3IDYzIDg1NCA2MyA1MzNDNjMgMjE1IDI0NCAtNyA1MjAgLTdDNjU5IC03IDc3MSA0OSA4MzkgMTczSDg0MFYxMkM4NDAgLTE1MCA3NDkgLTIzNyA1OTEgLTIzN0M0NzMgLTIzNyAzODYgLTE4OSAzNjIgLTk4SDExNUMxNDMgLTMwMyAzMTIgLTQzMiA1OTEgLTQzMlpNNTc5IDIwMUM0MjMgMjAxIDMxOCAzMjAgMzE4IDUzNkMzMTggNzUxIDQyMyA4NzEgNTc5IDg3MUM3NDQgODcxIDg1MiA3MzkgODUyIDUzNkM4NTIgMzMzIDc0NCAyMDEgNTc5IDIwMVoiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4NTIzIDApIiBkPSJNNDM0IC0xN0M2MDYgLTE3IDY5NSA1NSA3NDUgMTQ5SDc0OVYwSDk5N1Y3MjBDOTk3IDk0MCA4MzQgMTA3NyA1NTkgMTA3N0MyODMgMTA3NyAxMTEgOTM4IDk5IDcyOEgzNDJDMzQ5IDgxNyA0MzEgODgxIDU1NCA4ODFDNjc1IDg4MSA3NDcgODE3IDc0NyA3MjdWNzE5Qzc0NyA2NDcgNjgwIDY0NCA0ODQgNjIyQzI2NiA1OTkgNjkgNTQwIDY5IDMwMEM2OSA4OSAyMjQgLTE3IDQzNCAtMTdaTTQ5NiAxNzBDMzg2IDE3MCAzMTUgMjE5IDMxNSAzMDJDMzE1IDM5OCA0MDcgNDM3IDUxNSA0NTNDNjE5IDQ2OSA3MTcgNDg1IDc0OCA1MDVWMzkxQzc0OCAyNjggNjYxIDE3MCA0OTYgMTcwWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDk2MDggMCkiIGQ9Ik0zNjQgNTk3QzM2NCA3NzcgNDYzIDg1NiA1OTUgODU2QzczMCA4NTYgODA4IDc3NSA4MDggNjIwVjBIMTA2MVY2NjBDMTA2MSA5MzEgOTA1IDEwNzcgNjg0IDEwNzdDNTM5IDEwNzcgNDMyIDEwMTMgMzYwIDg5NFYxMDU2SDExMlYwSDM2NFoiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMTE5OCAwKSIgZD0iTTQ2IDEyNjFINTEwVjBINzc1VjEyNjFIMTIzN1YxNDkwSDQ2WiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEyMzg0IDApIiBkPSJNMTEyIDBIMzY0VjU5OEMzNjQgNzYzIDQ1NyA4NDYgNTc3IDg0NkM2MjcgODQ2IDY3NyA4NDEgNjk2IDgzOFYxMDYyQzY3NiAxMDY0IDY0OCAxMDY2IDYxNCAxMDY2QzQ3OCAxMDY2IDM5NyAxMDAyIDM1OCA4ODFIMzU1VjEwNTZIMTEyWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEzMDkwIDApIiBkPSJNNDM0IC0xN0M2MDYgLTE3IDY5NSA1NSA3NDUgMTQ5SDc0OVYwSDk5N1Y3MjBDOTk3IDk0MCA4MzQgMTA3NyA1NTkgMTA3N0MyODMgMTA3NyAxMTEgOTM4IDk5IDcyOEgzNDJDMzQ5IDgxNyA0MzEgODgxIDU1NCA4ODFDNjc1IDg4MSA3NDcgODE3IDc0NyA3MjdWNzE5Qzc0NyA2NDcgNjgwIDY0NCA0ODQgNjIyQzI2NiA1OTkgNjkgNTQwIDY5IDMwMEM2OSA4OSAyMjQgLTE3IDQzNCAtMTdaTTQ5NiAxNzBDMzg2IDE3MCAzMTUgMjE5IDMxNSAzMDJDMzE1IDM5OCA0MDcgNDM3IDUxNSA0NTNDNjE5IDQ2OSA3MTcgNDg1IDc0OCA1MDVWMzkxQzc0OCAyNjggNjYxIDE3MCA0OTYgMTcwWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE0MTc1IDApIiBkPSJNNTc5IC0yNEM4NDYgLTI0IDEwNDAgMTQ4IDEwNTggMzc5SDgwOUM3ODUgMjYyIDcxNCAxODYgNTgyIDE4NkM0MTYgMTg2IDMxOCAzMTkgMzE4IDUyN0MzMTggNzM2IDQxNyA4NzAgNTgyIDg3MEM3MTMgODcwIDc5MiA3OTEgODExIDY3OEgxMDU4QzEwMzYgOTEzIDg0NCAxMDgwIDU3OSAxMDgwQzI3MCAxMDgwIDYzIDg1MyA2MyA1MjdDNjMgMjAxIDI3MCAtMjQgNTc5IC0yNFoiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNTI2NyAwKSIgZD0iTTU3OCAtMjRDODI1IC0yNCAxMDIxIDExOSAxMDYxIDMyNkg4MjVDNzk2IDIzNiA3MTEgMTc1IDU4NCAxNzVDNDE0IDE3NSAzMTYgMjkwIDMxMCA0NjJIMTA3NFY1MzFDMTA3NCA4NTUgODcyIDEwODAgNTY4IDEwODBDMjcyIDEwODAgNjMgODQ4IDYzIDUyN0M2MyAyMDcgMjYxIC0yNCA1NzggLTI0Wk0zMTIgNjM2QzMyOSA3ODcgNDI2IDg4MCA1NzIgODgwQzcxOCA4ODAgODE2IDc4NyA4MzIgNjM2WiIvPjwvZz48L3N2Zz4=" alt="Jambangan Trace"></picture></a>
+    <nav class="nav" aria-label="Navigasi pengunjung"><a data-go="intro" href="#intro">Beranda</a>
+    <a data-go="explore" href="#explore">Jelajahi demo</a><a data-go="map" href="#map">Jejak spasial</a></nav>
+    <a href="#masuk" class="ex-login">Masuk simulasi</a></div></header>
+    <main class="wrap" id="ex-main" tabindex="-1" data-experience="intro"><section data-view="intro">
+  <div class="ex-hero">
+    <div>
+      <h1>Dari sisa makanan, menjadi nilai yang dapat ditelusuri.</h1>
+      <p>Jambangan Trace membantu menelusuri perjalanan sisa makanan dari sumber, proses pengolahan menjadi kompos, hingga pemanfaatannya yang terverifikasi.</p>
+      <div class="ex-actions">
+        <a class="ex-primary" data-go="explore" href="/explore/">Jelajahi demo <span aria-hidden="true">↗</span></a>
+        <a data-go="how" href="/#cara-kerja">Lihat cara kerja <span aria-hidden="true">↓</span></a>
+      </div>
+      <p class="ex-note">Prototipe demonstrasi · Menggunakan data sintetis.</p>
+    </div>
+    <div class="ex-preview" aria-label="Pratinjau perjalanan kompos" data-preview></div>
+  </div>
+  <section class="ex-split" id="cara-kerja">
+    <div><h2>Mengapa ketertelusuran penting?</h2></div>
+    <div><p>Menghasilkan kompos merupakan satu tahap. Mengetahui asal bahannya, dasar penilaian mutunya, dan apakah kompos itu benar-benar digunakan merupakan tahap berikutnya.</p>
+    <p>Riset akademik tentang PDU Jambangan, Surabaya, menjadi konteks rancangan ini. Demo memperlihatkan cara menghubungkan catatan tersebut menggunakan contoh fiktif. Kecukupan prosedur yang sedang digunakan di PDU Jambangan belum diketahui.</p></div>
+  </section>
+  <section class="ex-split"><div><h2>Bagaimana cara kerjanya?</h2></div><ol class="ex-stages" data-stage-list></ol></section>
+  <section class="ex-split"><div><h2>Jejak spasial</h2><p>Lihat hubungan antara sumber bahan, fasilitas, penerima, dan lokasi pemanfaatan.</p></div><div data-map-preview></div></section>
+  <section class="ex-split"><div><h2>Manfaat yang ingin dicapai</h2></div><p>Catatan yang saling terhubung dapat membantu memeriksa asal bahan, meninjau keputusan mutu, memantau pengiriman, dan menghitung kompos yang terbukti dipakai. Catatan tersebut juga bisa menjadi dasar evaluasi beban dan efisiensi kerja. Manfaat ini masih perlu diuji dalam penggunaan nyata.</p></section>
+  <section class="ex-split"><h2>Ikuti perjalanan satu lot kompos.</h2><div><a class="ex-primary" data-go="journey" href="/explore/journey/">Mulai perjalanan <span aria-hidden="true">↗</span></a></div></section>
+</section>
+<section data-view="explore" hidden>
+  <div class="ex-pagehead"><h1>Jelajahi jejak kompos.</h1><p>Pilih satu kelompok bahan (lot) untuk melihat apa yang sudah dicatat dan apa yang belum dapat dibuktikan.</p></div>
+  <div class="ex-report" data-report></div>
+</section>
+<section data-view="journey" hidden>
+  <div class="ex-pagehead"><h1>Ikuti perjalanan kompos.</h1><p>Ikuti lot L01, sekelompok bahan yang diolah bersama. Seluruh catatan pada tur ini bersifat sintetis.</p></div>
+  <div class="ex-stepper" data-tour></div>
+</section>
+<section data-view="map" hidden>
+  <div class="ex-pagehead"><h1>Jejak spasial.</h1><p>Pilih lot dan periksa hubungan antarlokasi berdasarkan catatan proses, pengiriman, penerimaan, dan penggunaan.</p></div>
+  <div data-public-map></div>
+</section>
+</main>
+    <footer class="wrap ex-footer">Prototipe demonstrasi · Menggunakan data sintetis.</footer>
+    <dialog id="ex-drawer" class="drawer" aria-labelledby="ex-drawer-title"><div data-ex-inspect></div></dialog>
+    </div><div id="app" hidden></div>
 <dialog class="drawer" id="drawer" aria-labelledby="drawer-title"><div id="drawer-content"></div></dialog>
 <script>const JT = {
  label:'SESUAI PROFIL DEMO — BUKAN SERTIFIKASI MUTU',
@@ -245,7 +369,7 @@ function mast(){
  const nav=[['ringkasan','Ringkasan'],['material','Material'],['lot','Lot'],['distribusi','Distribusi dan Pemakaian']];
  return '<header class="mast" data-enter style="--order:0"><div class="wrap">'+"<picture class=\"brand\"><source media=\"(max-width:660px)\" srcset=\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48cGF0aCBmaWxsPSIjQzJGMzlDIiBkPSJNOCA4SDU2VjIwSDM4VjQzUTM4IDU2IDI1IDU2SDhWNDRIMjRRMjYgNDQgMjYgNDFWMjBIOFoiIC8+PHBhdGggZmlsbD0iI0MyRjM5QyIgZD0iTTQ0IDI2SDU2VjU2SDQ0WiIgLz48L3N2Zz4=\"><img width=\"175\" height=\"28\" src=\"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNjQiIHdpZHRoPSI0MDAiIGhlaWdodD0iNjQiPjxwYXRoIGZpbGw9IiNDMkYzOUMiIGQ9Ik04IDhINTZWMjBIMzhWNDNRMzggNTYgMjUgNTZIOFY0NEgyNFEyNiA0NCAyNiA0MVYyMEg4WiIgLz48cGF0aCBmaWxsPSIjQzJGMzlDIiBkPSJNNDQgMjZINTZWNTZINDRaIiAvPjxnIGZpbGw9IiNGMkY1RUUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDc2IDQ1KSBzY2FsZSgwLjAxOTUzMTI1IC0wLjAxOTUzMTI1KSI+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAwKSIgZD0iTTUzNiAtMjFDODI4IC0yMSAxMDE0IDE0MyAxMDE0IDQzOFYxNDkwSDc0OVY0NDFDNzQ5IDI4OCA2NjUgMjA1IDUzMyAyMDVDNDAyIDIwNSAzMTggMjg4IDMxOCA0NDFWNTM2SDY0VjQ0MkM2NCAxNDQgMjQ4IC0yMSA1MzYgLTIxWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEwODkgMCkiIGQ9Ik00MzQgLTE3QzYwNiAtMTcgNjk1IDU1IDc0NSAxNDlINzQ5VjBIOTk3VjcyMEM5OTcgOTQwIDgzNCAxMDc3IDU1OSAxMDc3QzI4MyAxMDc3IDExMSA5MzggOTkgNzI4SDM0MkMzNDkgODE3IDQzMSA4ODEgNTU0IDg4MUM2NzUgODgxIDc0NyA4MTcgNzQ3IDcyN1Y3MTlDNzQ3IDY0NyA2ODAgNjQ0IDQ4NCA2MjJDMjY2IDU5OSA2OSA1NDAgNjkgMzAwQzY5IDg5IDIyNCAtMTcgNDM0IC0xN1pNNDk2IDE3MEMzODYgMTcwIDMxNSAyMTkgMzE1IDMwMkMzMTUgMzk4IDQwNyA0MzcgNTE1IDQ1M0M2MTkgNDY5IDcxNyA0ODUgNzQ4IDUwNVYzOTFDNzQ4IDI2OCA2NjEgMTcwIDQ5NiAxNzBaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjE3NCAwKSIgZD0iTTExMiAwSDM2NFY2MzBDMzY0IDc4MSA0NjEgODYzIDU3NSA4NjNDNjg3IDg2MyA3NjcgNzg4IDc2NyA2NzNWMEgxMDEyVjY0OEMxMDEyIDc3NCAxMDkxIDg2MyAxMjE5IDg2M0MxMzI3IDg2MyAxNDE1IDgwMSAxNDE1IDY2MVYwSDE2NjhWNjk3QzE2NjggOTQ1IDE1MTQgMTA3NyAxMzE0IDEwNzdDMTE2MCAxMDc3IDEwMzQgOTk5IDk3OCA4NzdDOTM0IDk5OCA4MTcgMTA3NyA2NzQgMTA3N0M1NDEgMTA3NyA0MjAgMTAwOSAzNTYgODczVjEwNTZIMTEyWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM5MzAgMCkiIGQ9Ik02ODIgLTIxQzk1OCAtMjEgMTEzOSAyMDAgMTEzOSA1MjlDMTEzOSA4NTQgOTU1IDEwNzcgNjgzIDEwNzdDNTQ2IDEwNzcgNDM0IDEwMjIgMzY2IDkwNkgzNjRWMTQ5MEgxMTJWMEgzNjBWMTYxSDM2MkM0MjggMzkgNTQ0IC0yMSA2ODIgLTIxWk02MjMgMTkwQzQ1OCAxOTAgMzUwIDMyMyAzNTAgNTI5QzM1MCA3MzQgNDU4IDg2OCA2MjMgODY4Qzc3OSA4NjggODg0IDc0NyA4ODQgNTI5Qzg4NCAzMTAgNzc5IDE5MCA2MjMgMTkwWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUxMDkgMCkiIGQ9Ik00MzQgLTE3QzYwNiAtMTcgNjk1IDU1IDc0NSAxNDlINzQ5VjBIOTk3VjcyMEM5OTcgOTQwIDgzNCAxMDc3IDU1OSAxMDc3QzI4MyAxMDc3IDExMSA5MzggOTkgNzI4SDM0MkMzNDkgODE3IDQzMSA4ODEgNTU0IDg4MUM2NzUgODgxIDc0NyA4MTcgNzQ3IDcyN1Y3MTlDNzQ3IDY0NyA2ODAgNjQ0IDQ4NCA2MjJDMjY2IDU5OSA2OSA1NDAgNjkgMzAwQzY5IDg5IDIyNCAtMTcgNDM0IC0xN1pNNDk2IDE3MEMzODYgMTcwIDMxNSAyMTkgMzE1IDMwMkMzMTUgMzk4IDQwNyA0MzcgNTE1IDQ1M0M2MTkgNDY5IDcxNyA0ODUgNzQ4IDUwNVYzOTFDNzQ4IDI2OCA2NjEgMTcwIDQ5NiAxNzBaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjE5NCAwKSIgZD0iTTM2NCA1OTdDMzY0IDc3NyA0NjMgODU2IDU5NSA4NTZDNzMwIDg1NiA4MDggNzc1IDgwOCA2MjBWMEgxMDYxVjY2MEMxMDYxIDkzMSA5MDUgMTA3NyA2ODQgMTA3N0M1MzkgMTA3NyA0MzIgMTAxMyAzNjAgODk0VjEwNTZIMTEyVjBIMzY0WiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDczNDQgMCkiIGQ9Ik01OTEgLTQzMkM4NzcgLTQzMiAxMDkwIC0zMDAgMTA5MCAyN1YxMDU2SDg0MVY4OTlIODQwQzc3MCAxMDIwIDY1NSAxMDc3IDUxOCAxMDc3QzI0NyAxMDc3IDYzIDg1NCA2MyA1MzNDNjMgMjE1IDI0NCAtNyA1MjAgLTdDNjU5IC03IDc3MSA0OSA4MzkgMTczSDg0MFYxMkM4NDAgLTE1MCA3NDkgLTIzNyA1OTEgLTIzN0M0NzMgLTIzNyAzODYgLTE4OSAzNjIgLTk4SDExNUMxNDMgLTMwMyAzMTIgLTQzMiA1OTEgLTQzMlpNNTc5IDIwMUM0MjMgMjAxIDMxOCAzMjAgMzE4IDUzNkMzMTggNzUxIDQyMyA4NzEgNTc5IDg3MUM3NDQgODcxIDg1MiA3MzkgODUyIDUzNkM4NTIgMzMzIDc0NCAyMDEgNTc5IDIwMVoiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4NTIzIDApIiBkPSJNNDM0IC0xN0M2MDYgLTE3IDY5NSA1NSA3NDUgMTQ5SDc0OVYwSDk5N1Y3MjBDOTk3IDk0MCA4MzQgMTA3NyA1NTkgMTA3N0MyODMgMTA3NyAxMTEgOTM4IDk5IDcyOEgzNDJDMzQ5IDgxNyA0MzEgODgxIDU1NCA4ODFDNjc1IDg4MSA3NDcgODE3IDc0NyA3MjdWNzE5Qzc0NyA2NDcgNjgwIDY0NCA0ODQgNjIyQzI2NiA1OTkgNjkgNTQwIDY5IDMwMEM2OSA4OSAyMjQgLTE3IDQzNCAtMTdaTTQ5NiAxNzBDMzg2IDE3MCAzMTUgMjE5IDMxNSAzMDJDMzE1IDM5OCA0MDcgNDM3IDUxNSA0NTNDNjE5IDQ2OSA3MTcgNDg1IDc0OCA1MDVWMzkxQzc0OCAyNjggNjYxIDE3MCA0OTYgMTcwWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDk2MDggMCkiIGQ9Ik0zNjQgNTk3QzM2NCA3NzcgNDYzIDg1NiA1OTUgODU2QzczMCA4NTYgODA4IDc3NSA4MDggNjIwVjBIMTA2MVY2NjBDMTA2MSA5MzEgOTA1IDEwNzcgNjg0IDEwNzdDNTM5IDEwNzcgNDMyIDEwMTMgMzYwIDg5NFYxMDU2SDExMlYwSDM2NFoiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMTE5OCAwKSIgZD0iTTQ2IDEyNjFINTEwVjBINzc1VjEyNjFIMTIzN1YxNDkwSDQ2WiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEyMzg0IDApIiBkPSJNMTEyIDBIMzY0VjU5OEMzNjQgNzYzIDQ1NyA4NDYgNTc3IDg0NkM2MjcgODQ2IDY3NyA4NDEgNjk2IDgzOFYxMDYyQzY3NiAxMDY0IDY0OCAxMDY2IDYxNCAxMDY2QzQ3OCAxMDY2IDM5NyAxMDAyIDM1OCA4ODFIMzU1VjEwNTZIMTEyWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEzMDkwIDApIiBkPSJNNDM0IC0xN0M2MDYgLTE3IDY5NSA1NSA3NDUgMTQ5SDc0OVYwSDk5N1Y3MjBDOTk3IDk0MCA4MzQgMTA3NyA1NTkgMTA3N0MyODMgMTA3NyAxMTEgOTM4IDk5IDcyOEgzNDJDMzQ5IDgxNyA0MzEgODgxIDU1NCA4ODFDNjc1IDg4MSA3NDcgODE3IDc0NyA3MjdWNzE5Qzc0NyA2NDcgNjgwIDY0NCA0ODQgNjIyQzI2NiA1OTkgNjkgNTQwIDY5IDMwMEM2OSA4OSAyMjQgLTE3IDQzNCAtMTdaTTQ5NiAxNzBDMzg2IDE3MCAzMTUgMjE5IDMxNSAzMDJDMzE1IDM5OCA0MDcgNDM3IDUxNSA0NTNDNjE5IDQ2OSA3MTcgNDg1IDc0OCA1MDVWMzkxQzc0OCAyNjggNjYxIDE3MCA0OTYgMTcwWiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE0MTc1IDApIiBkPSJNNTc5IC0yNEM4NDYgLTI0IDEwNDAgMTQ4IDEwNTggMzc5SDgwOUM3ODUgMjYyIDcxNCAxODYgNTgyIDE4NkM0MTYgMTg2IDMxOCAzMTkgMzE4IDUyN0MzMTggNzM2IDQxNyA4NzAgNTgyIDg3MEM3MTMgODcwIDc5MiA3OTEgODExIDY3OEgxMDU4QzEwMzYgOTEzIDg0NCAxMDgwIDU3OSAxMDgwQzI3MCAxMDgwIDYzIDg1MyA2MyA1MjdDNjMgMjAxIDI3MCAtMjQgNTc5IC0yNFoiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNTI2NyAwKSIgZD0iTTU3OCAtMjRDODI1IC0yNCAxMDIxIDExOSAxMDYxIDMyNkg4MjVDNzk2IDIzNiA3MTEgMTc1IDU4NCAxNzVDNDE0IDE3NSAzMTYgMjkwIDMxMCA0NjJIMTA3NFY1MzFDMTA3NCA4NTUgODcyIDEwODAgNTY4IDEwODBDMjcyIDEwODAgNjMgODQ4IDYzIDUyN0M2MyAyMDcgMjYxIC0yNCA1NzggLTI0Wk0zMTIgNjM2QzMyOSA3ODcgNDI2IDg4MCA1NzIgODgwQzcxOCA4ODAgODE2IDc4NyA4MzIgNjM2WiIvPjwvZz48L3N2Zz4=\" alt=\"Jambangan Trace\"></picture>"+
   '<nav class="nav" aria-label="Navigasi dashboard">'+nav.map(([anchor,text])=>'<a href="#'+anchor+'">'+text+'</a>').join('')+'</nav><div class="demo-account"><span></span>'+
-  '<a class="details-button" href="#masuk">Masuk simulasi</a></div></div></header>';
+  '<a class="details-button" href="#intro">Beranda</a><a class="details-button" href="#masuk">Masuk simulasi</a></div></div></header>';
 }
 function filters(){
  return '<div class="filters"><label>Periode<select name="period">'+Object.entries(dates).map(([k,[name]])=>
@@ -547,6 +671,7 @@ function hidden(name,value) {
 }
 
 function renderDemoPage() {
+ if (["intro","explore","journey","map","how"].includes(location.hash.slice(1))) return;
  const [area,id,tab]=demoLocation();
  const pages={material:()=>materialPage(id),lot:()=>lotPage(id,tab),distribusi:()=>distributionPage(id),masuk:demoLogin};
  app.querySelector('.demo-account span').textContent=demoAlias;
@@ -752,4 +877,947 @@ const computed=getComputedStyle(document.documentElement);
 const unresolvedTokens=["--accent", "--bg", "--ease-enter", "--ease-standard", "--focus", "--ink", "--line", "--max", "--motion-fast", "--motion-instant", "--motion-normal", "--motion-panel", "--motion-reveal", "--muted", "--soft", "--success", "--surface", "--warning"].filter(token=>!computed.getPropertyValue(token).trim());
 if(unresolvedTokens.length) throw new Error('Token CSS belum terdefinisi: '+unresolvedTokens.join(', '));
 document.documentElement.dataset.cssTokens='resolved';
-</script></body></html>
+</script><script id="ex-fixture" type="application/json">{
+  "label": "SESUAI PROFIL DEMO — BUKAN SERTIFIKASI MUTU",
+  "roles": {
+    "ADM": "Administrator",
+    "TER": "Petugas Penerimaan",
+    "OLH": "Operator Proses",
+    "MUT": "Penelaah Mutu",
+    "LEP": "Pemberi Persetujuan",
+    "DIS": "Petugas Distribusi",
+    "VER A": "Verifikator A",
+    "VER B": "Verifikator B"
+  },
+  "materials": [
+    [
+      "M-001",
+      "Eksternal",
+      "Campuran",
+      "SUM-01",
+      "Sortir",
+      280,
+      280,
+      0,
+      0,
+      0
+    ],
+    [
+      "M-002",
+      "Eksternal",
+      "Campuran",
+      "SUM-02",
+      "Sortir",
+      50,
+      50,
+      0,
+      0,
+      0
+    ],
+    [
+      "M-003",
+      "Eksternal",
+      "Campuran",
+      "SUM-03",
+      "Sortir",
+      60,
+      60,
+      0,
+      0,
+      0
+    ],
+    [
+      "M-004",
+      "Eksternal",
+      "Campuran",
+      "SUM-04",
+      "Sortir",
+      25,
+      25,
+      0,
+      0,
+      0
+    ],
+    [
+      "F-001",
+      "Fraksi",
+      "Sisa makanan hasil sortir",
+      "M-001",
+      "Kompos konvensional",
+      100,
+      100,
+      0,
+      0,
+      0
+    ],
+    [
+      "F-002",
+      "Fraksi",
+      "Sisa makanan hasil sortir",
+      "",
+      "Kompos konvensional",
+      60,
+      60,
+      0,
+      0,
+      0
+    ],
+    [
+      "F-003",
+      "Fraksi",
+      "Sisa makanan hasil sortir",
+      "M-002",
+      "Kompos konvensional",
+      40,
+      40,
+      0,
+      0,
+      0
+    ],
+    [
+      "F-004",
+      "Fraksi",
+      "Sisa makanan hasil sortir",
+      "M-003",
+      "Kompos konvensional",
+      60,
+      60,
+      0,
+      0,
+      0
+    ],
+    [
+      "F-005",
+      "Fraksi",
+      "Sisa makanan hasil sortir",
+      "",
+      "Kompos konvensional",
+      100,
+      100,
+      0,
+      0,
+      0
+    ],
+    [
+      "F-006",
+      "Fraksi",
+      "Sisa makanan hasil sortir",
+      "M-004",
+      "Kompos konvensional",
+      20,
+      20,
+      0,
+      0,
+      0
+    ]
+  ],
+  "lots": [
+    {
+      "id": "L01",
+      "date": "2026-01-05",
+      "phase": "Selesai",
+      "inputs": [
+        [
+          "F-001",
+          100
+        ],
+        [
+          "F-002",
+          60
+        ]
+      ],
+      "comp": 80,
+      "res": 20,
+      "loss": 60,
+      "quality": "Sesuai",
+      "release": "Disetujui",
+      "cap": 80,
+      "ship": 70,
+      "rec": 66,
+      "use": 50,
+      "p1": 3
+    },
+    {
+      "id": "L02",
+      "date": "2026-01-05",
+      "phase": "Selesai",
+      "inputs": [
+        [
+          "F-003",
+          40
+        ]
+      ],
+      "comp": 20,
+      "res": 5,
+      "loss": 15,
+      "quality": "Bukti tidak lengkap",
+      "release": "Belum dirilis",
+      "cap": 0,
+      "ship": 0,
+      "rec": 0,
+      "use": 0
+    },
+    {
+      "id": "L03",
+      "date": "2026-01-05",
+      "phase": "Selesai",
+      "inputs": [
+        [
+          "F-004",
+          60
+        ]
+      ],
+      "comp": 30,
+      "res": 10,
+      "loss": 20,
+      "quality": "Tidak sesuai",
+      "release": "Ditolak",
+      "cap": 0,
+      "ship": 0,
+      "rec": 0,
+      "use": 0,
+      "p1": 5
+    },
+    {
+      "id": "L04",
+      "date": "",
+      "phase": "Rekonsiliasi tertunda",
+      "inputs": [
+        [
+          "F-005",
+          100
+        ]
+      ],
+      "comp": 55,
+      "res": 20,
+      "loss": 0,
+      "quality": "Belum diuji",
+      "release": "Belum dirilis",
+      "cap": 0,
+      "ship": 0,
+      "rec": 0,
+      "use": 0
+    },
+    {
+      "id": "L05",
+      "date": "2026-01-05",
+      "phase": "Selesai",
+      "inputs": [
+        [
+          "F-006",
+          20
+        ]
+      ],
+      "comp": 10,
+      "res": 2,
+      "loss": 8,
+      "quality": "Sesuai",
+      "release": "Disetujui",
+      "cap": 10,
+      "ship": 10,
+      "rec": 10,
+      "use": 10,
+      "p1": 3
+    }
+  ],
+  "shipments": [
+    {
+      "id": "K01",
+      "lot": "L01",
+      "recipient": "Kebun Demo Utara",
+      "sent": 60,
+      "receipts": [
+        {
+          "id": "T01",
+          "mass": 40,
+          "claims": [
+            {
+              "id": "P01",
+              "mass": 35,
+              "owner": "VER A",
+              "status": "Terverifikasi"
+            }
+          ]
+        },
+        {
+          "id": "T02",
+          "mass": 20,
+          "claims": [
+            {
+              "id": "P02",
+              "mass": 15,
+              "owner": "VER A",
+              "status": "Terverifikasi"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K02",
+      "lot": "L01",
+      "recipient": "Kelompok Demo Selatan",
+      "sent": 10,
+      "receipts": [
+        {
+          "id": "T03",
+          "mass": 6,
+          "claims": [
+            {
+              "id": "P03",
+              "mass": 6,
+              "owner": "VER A",
+              "status": "Menunggu bukti"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K03",
+      "lot": "L05",
+      "recipient": "Kebun Demo Timur",
+      "sent": 10,
+      "receipts": [
+        {
+          "id": "T04",
+          "mass": 10,
+          "claims": [
+            {
+              "id": "P04",
+              "mass": 10,
+              "owner": "VER A",
+              "status": "Terverifikasi"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metrics": [
+    [
+      "A",
+      "Kelengkapan ketertelusuran bahan",
+      "Lot selesai dengan kompos positif",
+      "Lot dengan semua asal dan catatan proses lengkap ÷ lot selesai berkompos"
+    ],
+    [
+      "B",
+      "Verifikasi ujung ke ujung",
+      "Lot selesai dengan kompos positif",
+      "Lot dengan seluruh rantai dan massa selesai diverifikasi ÷ lot selesai berkompos"
+    ],
+    [
+      "C",
+      "Verifikasi mutu efektif",
+      "Lot selesai dengan kompos positif",
+      "Lot dengan hasil final efektif dan bukti sah ÷ lot selesai berkompos"
+    ],
+    [
+      "D",
+      "Kesesuaian profil demo",
+      "Lot dengan putusan mutu final",
+      "Lot dengan hasil final terakhir Sesuai ÷ lot dengan hasil final"
+    ],
+    [
+      "E",
+      "Tingkat distribusi",
+      "Lot dirilis pertama kali dalam kohor",
+      "Massa kirim sah ÷ massa dengan persetujuan rilis pertama"
+    ],
+    [
+      "F",
+      "Tingkat pemakaian aktual",
+      "Penerimaan dalam kohor",
+      "Massa pakai terverifikasi efektif ÷ massa terima efektif"
+    ],
+    [
+      "G",
+      "Tingkat residu proses",
+      "Lot selesai dengan pasangan massa lengkap",
+      "Residu padat terukur ÷ input proses terukur"
+    ],
+    [
+      "H",
+      "Biaya operasi per kg sesuai dan dipakai",
+      "Seluruh lot selesai dan biaya lengkap",
+      "Biaya relevan kohor ÷ kg sesuai dan dipakai terverifikasi"
+    ]
+  ]
+}
+</script><script>(() => {
+const running = new WeakMap();
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function timing(target, token) {
+ const value = getComputedStyle(target).getPropertyValue(token).trim();
+ return parseFloat(value) * (value.endsWith('ms') ? 1 : 1000);
+}
+
+function animate(target, frames, duration, easing) {
+ running.get(target)?.cancel();
+ if (reduced() || !target.animate) return null;
+ const playback = target.animate(frames, {
+  duration: timing(target, duration),
+  easing: getComputedStyle(target).getPropertyValue(easing).trim(),
+  fill: 'both',
+ });
+ running.set(target, playback);
+ playback.finished.then(() => {
+  if (running.get(target) !== playback) return;
+  running.delete(target);
+  playback.cancel();
+ }).catch(() => {});
+ return playback;
+}
+
+function revealChange(target) {
+ if (!target) return;
+ animate(target, [{opacity:.62,transform:'translateY(3px)'},{opacity:1,transform:'translateY(0)'}],
+  '--motion-normal','--ease-enter');
+}
+
+function drawerController(dialog) {
+ let owner = null;
+ let generation = 0;
+ let openingFrame = 0;
+
+ function finish(ticket) {
+  if (ticket !== generation || !dialog.open) return;
+  dialog.close();
+  dialog.removeAttribute('data-closing');
+  if (owner?.isConnected) owner.focus({preventScroll:true});
+  owner = null;
+ }
+
+ function close() {
+  if (!dialog.open || dialog.hasAttribute('data-closing')) return;
+  cancelAnimationFrame(openingFrame);
+  const ticket = ++generation;
+  const current = getComputedStyle(dialog).transform;
+  dialog.removeAttribute('data-shown');
+  dialog.setAttribute('data-closing','');
+  const playback = animate(dialog,[{transform:current},{transform:'translateX(100%)'}],
+   '--motion-normal','--ease-exit');
+  if (!playback) finish(ticket);
+  else playback.finished.then(() => finish(ticket)).catch(() => {});
+ }
+
+ dialog.addEventListener('cancel',event => {event.preventDefault();close();});
+ dialog.addEventListener('submit',event => {
+  if (!event.target.matches('[method=dialog]')) return;
+  event.preventDefault();
+  close();
+ });
+
+ let backdropStart = false;
+ function outside(event) {
+  if(event.target!==dialog)return false;
+  const bounds=dialog.getBoundingClientRect();
+  return event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom;
+ }
+ dialog.addEventListener('pointerdown',event => {backdropStart=outside(event);});
+ dialog.addEventListener('click',event => {if(backdropStart&&outside(event))close();backdropStart=false;});
+
+ return function show(trigger) {
+  ++generation;
+  cancelAnimationFrame(openingFrame);
+  const current = dialog.open ? getComputedStyle(dialog).transform : 'translateX(100%)';
+  dialog.removeAttribute('data-closing');
+  if (trigger?.isConnected && !dialog.contains(trigger)) owner = trigger;
+  if (!dialog.open) dialog.showModal();
+  else dialog.querySelector('[autofocus]')?.focus({preventScroll:true});
+
+  if (reduced()) dialog.setAttribute('data-shown','');
+  else openingFrame=requestAnimationFrame(()=>dialog.setAttribute('data-shown',''));
+  animate(dialog,[{transform:current},{transform:'translateX(0)'}],'--motion-panel','--ease-enter');
+ };
+}
+
+const spatialLabels = {
+    source: 'Sumber bahan', process: 'Fasilitas pengolahan', shipment: 'Lokasi penerima',
+    receipt: 'Penerimaan', use: 'Lokasi pemanfaatan',
+};
+
+const columns = ['source', 'process', 'shipment', 'receipt', 'use'];
+const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[char]);
+const grams = new Intl.NumberFormat('id-ID', {maximumFractionDigits: 3});
+const spatialMass = value => value == null ? 'Belum tersedia' : grams.format(value / 1000) + ' kg';
+
+function spatialMarkup(picker = '') {
+    return '<section class="ex-map" data-spatial><div class="ex-map-toolbar">' + picker +
+        '<button type="button" class="ex-btn" data-zoom="in" aria-label="Perbesar peta">+</button>' +
+        '<button type="button" class="ex-btn" data-zoom="out" aria-label="Perkecil peta">−</button>' +
+        '<button type="button" class="ex-btn" data-zoom="fit">Fokus pada lot</button>' +
+        '<button type="button" class="ex-btn" data-zoom="reset">Setel ulang</button></div>' +
+        '<details><summary>Lapisan tampilan</summary><div class="ex-layers">' +
+        [...Object.entries(spatialLabels), ['links','Hubungan ketertelusuran'], ['status','Status verifikasi']]
+            .map(([key, label]) => '<label><input type="checkbox" data-layer="' + key + '" checked> ' + label + '</label>').join('') +
+        '</div></details><p class="ex-note">Skema lokasi sintetis tanpa peta dasar. Posisi bersifat ilustratif dan garis menunjukkan hubungan catatan. Skema tidak menunjukkan rute atau jarak perjalanan.</p>' +
+        '<div class="ex-mapgrid"><svg class="ex-canvas" role="group" aria-label="Skema hubungan lokasi" data-canvas></svg>' +
+        '<div class="ex-map-list"><div data-inspect-location aria-live="polite"><p>Pilih titik atau hubungan untuk memeriksa catatan.</p></div>' +
+        '<details open><summary>Daftar lokasi dan hubungan</summary><div data-feature-list></div></details></div></div></section>';
+}
+
+function mountSpatial(root, initial = {}) {
+    const svg = root.querySelector('[data-canvas]');
+    const list = root.querySelector('[data-feature-list]');
+    const details = root.querySelector('[data-inspect-location]');
+    let payload = initial, picked = '', base = [0, 0, 900, 340];
+
+    function setBox(values) { svg.setAttribute('viewBox', values.join(' ')); }
+    function select(item) {
+        picked = item.id;
+        for (const button of root.querySelectorAll('[data-feature]')) {
+            button.setAttribute('aria-pressed', String(button.dataset.feature === picked));
+        }
+        details.innerHTML = '<h3>' + safe(item.label) + '</h3><p>' + safe(item.description) + '</p>' +
+            '<dl class="ex-facts"><div><dt>Catatan</dt><dd>' + safe(item.code || '—') + '</dd></div>' +
+            '<div><dt>Berat tercatat</dt><dd>' + spatialMass(item.grams) + '</dd></div>' +
+            (item.status ? '<div><dt>Status</dt><dd>' + safe(item.status) + '</dd></div>' : '') +
+            (item.date ? '<div><dt>Waktu</dt><dd>' + safe(new Intl.DateTimeFormat('id-ID', {dateStyle:'medium',timeZone:'Asia/Jakarta'}).format(new Date(item.date))) + '</dd></div>' : '') +
+            '</dl>';
+    }
+
+    function draw({reset = false} = {}) {
+        const enabled = new Set([...root.querySelectorAll('[data-layer]:checked')].map(input => input.dataset.layer));
+        const nodes = (payload.nodes || []).filter(node => enabled.has(node.kind));
+        const points = new Map();
+        const maxRows = Math.max(1, ...columns.map(kind => nodes.filter(node => node.kind === kind && node.location).length));
+        base = [0, 0, 900, Math.max(250, 75 + maxRows * 70)];
+        const markup = columns.flatMap((kind, col) => nodes.filter(node => node.kind === kind && node.location).map((node, row) => {
+            const x = 84 + col * 181;
+            const y = 65 + row * 70;
+            points.set(node.id, [x,y]);
+            const unverified = enabled.has('status') && node.unverified;
+            return '<g role="button" tabindex="0" aria-pressed="false" aria-label="' + safe(node.label) +
+                '" data-feature="' + safe(node.id) + '"><circle class="ex-target" cx="' + x + '" cy="' + y +
+                '" r="15" fill="var(--surface)" stroke="' + (unverified ? 'var(--warning)' : 'var(--accent)') +
+                '" stroke-width="2"/><circle cx="' + x + '" cy="' + y + '" r="4" fill="currentColor"/>' +
+                '<text text-anchor="middle" x="' + x + '" y="' + (y + 37) + '">' + safe(node.code || spatialLabels[kind]) +
+                '</text></g>';
+        })).join('');
+        const nodeIds = new Set(nodes.map(node => node.id));
+        const links = enabled.has('links') ? (payload.links || []).filter(link => nodeIds.has(link.from) && nodeIds.has(link.to)) : [];
+        const lines = links.filter(link => points.has(link.from) && points.has(link.to)).map(link => {
+            const [x,y] = points.get(link.from), [x2,y2] = points.get(link.to);
+            const path = 'M' + x + ' ' + y + 'L' + x2 + ' ' + y2;
+            return '<g role="button" tabindex="0" aria-pressed="false" aria-label="' + safe(link.label) +
+                '" data-feature="' + safe(link.id) + '"><path d="' + path + '" stroke="transparent" stroke-width="18"/>' +
+                '<path d="' + path + '" class="ex-target ex-link' + (enabled.has('status') && link.unverified ? ' ex-unverified' : '') +
+                '" pointer-events="none"/></g>';
+        }).join('');
+        svg.innerHTML = lines + markup;
+        if (reset || !svg.hasAttribute('viewBox')) setBox(base);
+        const button = node => '<li><button type="button" class="ex-btn" data-feature="' + safe(node.id) + '" aria-pressed="false">' +
+            safe(node.label) + (enabled.has('status') && node.status ? ' · ' + safe(node.status) : '') + '</button></li>';
+        const known = nodes.filter(node => node.location);
+        const unknown = nodes.filter(node => !node.location);
+        list.innerHTML = (known.length ? '<ul>' + known.map(button).join('') + '</ul>' : '<p>Belum ada lokasi pada lapisan ini.</p>') +
+            (unknown.length ? '<h3 class="ex-unmapped">Lokasi belum diketahui</h3><ul>' + unknown.map(button).join('') + '</ul>' : '') +
+            (links.length ? '<h3>Hubungan</h3><ul>' + links.map(button).join('') + '</ul>' : '');
+        const selected = [...nodes, ...links].find(item => item.id === picked);
+        if (selected) select(selected);
+        else details.innerHTML = '<p>Pilih titik atau hubungan untuk memeriksa catatan.</p>';
+    }
+
+    root.addEventListener('change', event => {
+        if (event.target.matches('[data-layer]')) draw({reset: true});
+    });
+    function handle(event) {
+        const button = event.target.closest('[data-feature], [data-zoom]');
+        if (!button) return;
+        if (button.dataset.feature) {
+            const item = [...(payload.nodes || []), ...(payload.links || [])].find(row => row.id === button.dataset.feature);
+            if (item) select(item);
+            return;
+        }
+        const [x,y,w,h] = svg.getAttribute('viewBox').split(' ').map(Number);
+        const command = button.dataset.zoom;
+        if (command === 'in' || command === 'out') {
+            const factor = command === 'in' ? .8 : 1.25;
+            const width = Math.max(base[2] * .44, Math.min(base[2] * 1.6, w * factor));
+            const height = h * width / w;
+            setBox([x + (w - width)/2, y + (h - height)/2, width, height]);
+        } else if (command === 'fit') {
+            const locations = [...svg.querySelectorAll('g[data-feature] circle.ex-target')];
+            if (!locations.length) return setBox(base);
+            const xs = locations.map(el => Number(el.getAttribute('cx')));
+            const ys = locations.map(el => Number(el.getAttribute('cy')));
+            const left = Math.min(...xs), top = Math.min(...ys);
+            setBox([left - 75, top - 50, Math.max(...xs) - left + 150, Math.max(...ys) - top + 110]);
+        } else setBox(base);
+    }
+    root.addEventListener('click', handle);
+    svg.addEventListener('keydown', event => {
+        if ((event.key === 'Enter' || event.key === ' ') && event.target.closest('[data-feature]')) {
+            event.preventDefault();
+            handle(event);
+        }
+    });
+    draw({reset: true});
+    return next => { payload = next; picked = ''; draw({reset: true}); };
+}
+
+const boundarySource = 'https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IDN/ADM2/geoBoundaries-IDN-ADM2_simplified.geojson';
+
+function cityOutline(data) {
+    if (data?.type !== 'FeatureCollection') throw new Error('Format batas kota tidak dikenali.');
+    const feature = data.features.find(row => /^(?:(?:kota|city of)\s+)?surabaya(?:\s+city)?$/i.test(row.properties?.shapeName));
+    const geometry = feature?.geometry;
+    const polygons = geometry?.type === 'Polygon' ? [geometry.coordinates]
+        : geometry?.type === 'MultiPolygon' ? geometry.coordinates : [];
+    const rings = polygons.flat();
+    const valid = point => point?.length >= 2 && point.slice(0, 2).every(Number.isFinite)
+        && point[0] >= 112.4 && point[0] <= 113.2 && point[1] >= -7.7 && point[1] <= -6.8;
+    if (!rings.length || rings.some(ring => ring.length < 4 || !ring.every(valid)
+        || ring[0][0] !== ring.at(-1)[0] || ring[0][1] !== ring.at(-1)[1])) {
+        throw new Error('Geometri Surabaya belum dapat diverifikasi.');
+    }
+    const points = rings.flat();
+    const west = Math.min(...points.map(point => point[0]));
+    const east = Math.max(...points.map(point => point[0]));
+    const south = Math.min(...points.map(point => point[1]));
+    const north = Math.max(...points.map(point => point[1]));
+    const scale = Math.min(540 / (east - west), 280 / (north - south));
+    if (!Number.isFinite(scale) || east <= west || north <= south) throw new Error('Cakupan batas tidak sah.');
+    return rings.map(ring => ring.map(([lon, lat], index) => (index ? 'L' : 'M') +
+        (300 + (lon - (west + east)/2) * scale).toFixed(2) + ' ' +
+        (160 - (lat - (south + north)/2) * scale).toFixed(2)).join('') + 'Z').join('');
+}
+
+function mountReference(root) {
+    const button = root.querySelector('[data-reference]');
+    const panel = root.querySelector('[data-reference-panel]');
+    let path;
+    button.addEventListener('click', async () => {
+        if (!panel.hidden && path) {
+            panel.hidden = true;
+            button.setAttribute('aria-expanded', 'false');
+            return;
+        }
+        panel.hidden = false;
+        button.setAttribute('aria-expanded', 'true');
+        button.disabled = true;
+        panel.querySelector('[role=status]').textContent = 'Memuat batas administrasi Surabaya…';
+        try {
+            if (!path) {
+                const response = await fetch(boundarySource, {credentials:'omit', signal:AbortSignal.timeout(8000)});
+                if (!response.ok) throw new Error('Data batas tidak tersedia.');
+                path = cityOutline(await response.json());
+            }
+            panel.querySelector('path').setAttribute('d', path);
+            panel.querySelector('svg').hidden = false;
+            panel.querySelector('[role=status]').textContent = 'Batas Surabaya · Tahun data 2020. Titik operasional sintetis ditampilkan pada skema terpisah.';
+        } catch {
+            panel.querySelector('[role=status]').textContent = 'Batas geografis belum dapat dimuat atau diverifikasi. Skema dan daftar catatan tetap tersedia.';
+        } finally {
+            button.disabled = false;
+        }
+    });
+}
+
+
+
+
+const steps = [
+    ['Asal bahan', 'Petugas mencatat sisa makanan hasil sortir dan menghubungkannya dengan catatan asal jika tersedia.', 'M3 8h18M6 8v12h12V8M9 4h6l2 4'],
+    ['Pengolahan', 'Bahan diproses bersama dalam satu lot. Berat kompos, residu dan kehilangan terukur dicatat terpisah.', 'M3 7h18l-4 10H7L3 7ZM8 21h8M9 7V3m6 4V3'],
+    ['Pemeriksaan mutu', 'Penelaah memeriksa bukti dan mencatat hasil terhadap profil mutu demonstrasi.', 'M8 3h8m-7 0v6L5 18a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-4-9V3M7 16h10'],
+    ['Persetujuan pelepasan', 'Setelah pemeriksaan, petugas berwenang menilai apakah kompos dapat dilepas untuk dikirim.', 'M6 3h9l4 4v14H6V3Zm3 10 2 2 4-4'],
+    ['Pengiriman dan penerimaan', 'Berat yang dikirim dan berat yang diterima dicatat sebagai peristiwa berbeda.', 'M3 5h12v12H3zm12 5h4l3 4v3h-7m-8 0v3m12-3v3'],
+    ['Pemanfaatan terverifikasi', 'Verifikator lain memeriksa bukti bahwa penerima telah menggunakan kompos.', 'M12 21v-8m0 3C5 16 3 12 3 6c6 0 9 3 9 10Zm0 0c0-7 3-10 9-10 0 6-2 10-9 10Z'],
+];
+const routes = {intro:'/', explore:'/explore/', map:'/explore/map/', journey:'/explore/journey/', how:'/#cara-kerja'};
+const root = document.querySelector('[data-experience]');
+const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;',
+})[char]);
+const fmt = new Intl.NumberFormat('id-ID', {maximumFractionDigits:3});
+const kg = value => fmt.format(value) + ' kg';
+const percent = new Intl.NumberFormat('id-ID', {style:'percent',minimumFractionDigits:2,maximumFractionDigits:2});
+const sum = (rows, take) => rows.reduce((total, row) => total + take(row), 0);
+const icon = index => '<svg class="ex-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" d="' + steps[index][2] + '"/></svg>';
+const facts = rows => '<dl class="ex-facts">' + rows.map(([label, value]) =>
+    '<div><dt>' + esc(label) + '</dt><dd>' + esc(value) + '</dd></div>').join('') + '</dl>';
+const embedded = document.querySelector('#ex-fixture');
+const offline = Boolean(embedded);
+const href = mode => offline ? '#' + mode : routes[mode];
+const readLink = (mode, label) => '<a data-go="' + mode + '" href="' + href(mode) + '">' + label + '</a>';
+
+function getRecords(fixture, lot) {
+    const shipments = fixture.shipments.filter(row => row.lot === lot.id);
+    const receipts = shipments.flatMap(row => row.receipts);
+    const claims = receipts.flatMap(row => row.claims);
+    return {
+        shipments, receipts, claims,
+        sent: sum(shipments, row => row.sent),
+        received: sum(receipts, row => row.mass),
+        claimed: sum(claims.filter(row => row.status !== 'Menunggu bukti'), row => row.mass),
+        verified: sum(claims.filter(row => row.status === 'Terverifikasi'), row => row.mass),
+    };
+}
+
+function lotFacts(fixture, lot) {
+    const {sent, received, claimed, verified} = getRecords(fixture, lot);
+    const material = id => fixture.materials.find(row => row[0] === id);
+    const pass = lot.quality === 'Sesuai';
+    const complete = lot.phase === 'Selesai';
+    return [
+        lot.inputs.map(([id, mass]) => {
+            const parent = material(material(id)?.[3]);
+            return [id + ' · ' + kg(mass), parent ? 'Asal tercatat melalui ' + parent[0] : 'Asal belum diketahui'];
+        }),
+        [['Masuk proses', kg(sum(lot.inputs, row => row[1]))], [complete ? 'Kompos selesai' : 'Kompos di catatan proses', kg(lot.comp)],
+            ['Residu', kg(lot.res)], ['Kehilangan terukur', kg(lot.loss)], ['Status proses', lot.phase]],
+        [['Profil mutu', 'DEMO-P1'], ['Hasil', pass ? 'SESUAI PROFIL DEMO — BUKAN SERTIFIKASI MUTU' : lot.quality]],
+        [['Putusan historis', lot.release], ['Persetujuan pertama', kg(lot.cap)],
+            ['Kelayakan kirim saat ini', 'Lihat status mutakhir di ruang kerja']],
+        [['Dikirim', kg(sent)], ['Diterima', kg(received)]],
+        [['Diterima', kg(received)], ['Klaim diajukan dengan bukti', kg(claimed)], ['Terbukti digunakan', kg(verified)]],
+    ];
+}
+
+function spatialLot(fixture, lot) {
+    if (!lot) return {};
+    const nodes = [], links = [];
+    const add = (id, kind, label, code, grams, location, status, description, unverified = false) => {
+        nodes.push({id, kind, label, code, grams, location, status, description, unverified});
+        return id;
+    };
+    const connect = (from, to, label, unverified = false) => links.push({
+        id: from + '/' + to, from, to, label, unverified,
+        description: 'Hubungan antara dua catatan sintetis. Posisi dan garis bersifat ilustratif.',
+    });
+    const process = add('lot-' + lot.id, 'process', 'Fasilitas pengolahan demo', lot.id,
+        lot.phase === 'Selesai' ? lot.comp * 1000 : null, 'Fasilitas sintetis', lot.phase,
+        'Kelompok bahan diproses di fasilitas fiktif dalam skenario ini.');
+    for (const [id, amount] of lot.inputs) {
+        const material = fixture.materials.find(row => row[0] === id);
+        const parent = fixture.materials.find(row => row[0] === material?.[3]);
+        const source = add(id, 'source', parent ? 'Asal bahan ' + id : 'Asal ' + id + ' belum diketahui',
+            id, amount * 1000, parent?.[3], parent ? 'Asal tercatat' : 'Lokasi tidak diketahui',
+            parent ? 'Kode asal sintetis ' + parent[3] + ', terkait catatan induk ' + parent[0] + '. Koordinat tidak tersedia.' :
+                'Catatan induk tidak tersedia. Bahan tetap dapat ditelusuri sejak tercatat sebagai fraksi hasil sortir.', !parent);
+        connect(source, process, 'Bahan ' + id + ' dipakai pada ' + lot.id);
+    }
+    for (const shipment of getRecords(fixture, lot).shipments) {
+        const sent = add(shipment.id, 'shipment', shipment.recipient, shipment.id, shipment.sent * 1000,
+            shipment.recipient, 'Dikirim', 'Tujuan dalam catatan pengiriman sintetis.');
+        connect(process, sent, 'Pengiriman ' + shipment.id);
+        for (const receipt of shipment.receipts) {
+            const received = add(receipt.id, 'receipt', 'Penerimaan ' + receipt.id, receipt.id, receipt.mass * 1000,
+                shipment.recipient, 'Diterima', 'Penerimaan dicatat untuk pengiriman ' + shipment.id + '.');
+            connect(sent, received, 'Catatan penerimaan ' + receipt.id);
+            for (const claim of receipt.claims) {
+                const verified = claim.status === 'Terverifikasi';
+                const use = add(claim.id, 'use', 'Pemanfaatan ' + claim.id, claim.id, claim.mass * 1000,
+                    'Petak demonstrasi', claim.status,
+                    verified ? 'Penggunaan di petak fiktif diperiksa oleh verifikator berbeda.' :
+                        'Berat klaim ini belum masuk berat penggunaan terverifikasi.', !verified);
+                connect(received, use, 'Hubungan pemanfaatan ' + claim.id, !verified);
+            }
+        }
+    }
+    return {nodes, links};
+}
+
+async function init() {
+    if (!root) return;
+    const mode = root.dataset.experience;
+    const reveal = screen => {
+        root.querySelectorAll('[data-view]').forEach(section => { section.hidden = section.dataset.view !== screen; });
+        for (const anchor of document.querySelectorAll('.experience .mast [data-go]')) {
+            if (anchor.dataset.go === screen) anchor.setAttribute('aria-current', 'page');
+            else anchor.removeAttribute('aria-current');
+        }
+    };
+    reveal(mode);
+    if (offline) {
+        const experience = root.closest('.experience');
+        experience.querySelectorAll('[data-go]').forEach(anchor => { anchor.href = href(anchor.dataset.go); });
+        const sync = () => {
+            const key = location.hash.substring(1) || 'intro';
+            const screen = key === 'how' ? 'intro' : key;
+            experience.hidden = !Object.hasOwn(routes, screen);
+            document.querySelector('#app').hidden = !experience.hidden;
+            if (experience.hidden) return;
+            reveal(screen);
+            if (key === 'how') root.querySelector('#cara-kerja').scrollIntoView();
+            else {
+                window.scrollTo(0, 0);
+                root.focus({preventScroll:true});
+            }
+        };
+        window.addEventListener('hashchange', sync);
+        sync();
+    }
+    const fixture = offline ? JSON.parse(embedded.textContent) : await fetch(
+        new URL('./geo/explore-fixture.json', location.href),
+    ).then(response => {
+        if (!response.ok) throw new Error('Contoh catatan belum dapat dimuat.');
+        return response.json();
+    });
+    const example = fixture.lots.find(lot => lot.id === 'L01');
+    const exampleFacts = lotFacts(fixture, example);
+    const dialog = document.querySelector('#ex-drawer');
+    const show = drawerController(dialog);
+    function inspect(button, title, lines, note = '') {
+        dialog.querySelector('[data-ex-inspect]').innerHTML = '<header><h2 id="ex-drawer-title">' + esc(title) +
+            '</h2><form method="dialog"><button type="submit" class="details-button" autofocus>Tutup</button></form></header>' +
+            (note ? '<p class="ex-note">' + esc(note) + '</p>' : '') + facts(lines);
+        show(button);
+    }
+    const preview = root.querySelector('[data-preview]');
+    preview.innerHTML = '<div class="ex-preview-head"><h2>Perjalanan satu lot</h2><span class="ex-note">Contoh L01 · Januari 2026</span></div>' +
+        '<div class="ex-flow">' + steps.map(([title], index) => '<button type="button" data-example="' + index +
+            '" aria-pressed="false">' + icon(index) + esc(title) + '</button>').join('') +
+        '</div><div class="ex-read" aria-live="polite"></div>' + readLink('journey','Ikuti semua tahap ↗');
+    function selectStage(index) {
+        preview.querySelectorAll('[data-example]').forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+        const panel = preview.querySelector('.ex-read');
+        panel.innerHTML = '<strong>' + esc(steps[index][0]) + '</strong><p>' + esc(steps[index][1]) + '</p>';
+        revealChange(panel);
+    }
+    preview.addEventListener('click', event => {
+        const button = event.target.closest('[data-example]');
+        if (button) selectStage(Number(button.dataset.example));
+    });
+    selectStage(5);
+    root.querySelector('[data-stage-list]').innerHTML = steps.map(([title, copy], i) =>
+        '<li>' + icon(i) + '<div><strong>' + esc(title) + '</strong><p>' + esc(copy) + '</p></div></li>').join('');
+    const previewMap = root.querySelector('[data-map-preview]');
+    previewMap.innerHTML = spatialMarkup() + readLink('map','Buka jejak spasial ↗');
+    mountSpatial(previewMap.querySelector('[data-spatial]'), spatialLot(fixture, example));
+
+    const tour = root.querySelector('[data-tour]');
+    tour.innerHTML = '<div class="ex-timeline" aria-label="Pilih tahap">' + steps.map(([title], i) =>
+        '<button type="button" data-step="' + i + '">' + (i + 1) + ' · ' + esc(title) + '</button>').join('') +
+        '</div><p class="ex-note" data-progress aria-live="polite"></p><div class="ex-step"></div><div class="ex-actions">' +
+        '<button type="button" class="ex-btn" data-relative="-1">Sebelumnya</button>' +
+        '<button type="button" class="ex-btn" data-relative="1">Berikutnya</button>' +
+        '<button type="button" class="ex-btn" data-step="0">Ulangi tur</button>' + readLink('explore','Lewati tur dan jelajahi catatan ↗') +
+        '</div>' + spatialMarkup();
+    const updateTourMap = mountSpatial(tour.querySelector('[data-spatial]'));
+    let stage = 0;
+    function setStep(i, focus = false) {
+        stage = i;
+        tour.querySelector('[data-progress]').textContent = 'Tahap ' + (i + 1) + ' dari ' + steps.length;
+        tour.querySelectorAll('.ex-timeline button').forEach((button, n) => {
+            if (n === i) button.setAttribute('aria-current', 'step');
+            else button.removeAttribute('aria-current');
+        });
+        const panel = tour.querySelector('.ex-step');
+        panel.innerHTML = '<div>' + icon(i) + '<h2 tabindex="-1">' + esc(steps[i][0]) + '</h2><p>' + esc(steps[i][1]) + '</p></div>' + facts(exampleFacts[i]);
+        tour.querySelector('[data-relative="-1"]').disabled = i === 0;
+        tour.querySelector('[data-relative="1"]').disabled = i === steps.length - 1;
+        const projection = spatialLot(fixture, example);
+        const activeTypes = [
+            ['source'], ['source','process'], ['process'], ['process'], ['process','shipment','receipt'], ['shipment','receipt','use'],
+        ][i];
+        updateTourMap({...projection, nodes: projection.nodes.filter(node => activeTypes.includes(node.kind))});
+        revealChange(panel);
+        if (focus) panel.querySelector('h2').focus({preventScroll:true});
+    }
+    tour.addEventListener('click', event => {
+        const button = event.target.closest('[data-step], [data-relative]');
+        if (button) setStep(button.hasAttribute('data-step') ? Number(button.dataset.step) : stage + Number(button.dataset.relative), true);
+    });
+    setStep(0);
+
+    const controls = '<label>Periode <select name="period"><option value="jan">Januari 2026</option>' +
+        '<option value="feb">Februari 2026</option></select></label><label>Lot <select name="lot">' +
+        fixture.lots.map(lot => '<option>' + esc(lot.id) + '</option>').join('') + '</select></label>';
+    const map = root.querySelector('[data-public-map]');
+    map.innerHTML = spatialMarkup(controls) + '<p class="ex-note" data-map-cutoff></p>' +
+        '<button class="ex-btn" type="button" data-reference aria-expanded="false" aria-controls="reference-boundary">Batas Surabaya · sumber daring</button>' +
+        '<div id="reference-boundary" data-reference-panel hidden><p class="ex-note" role="status"></p>' +
+        '<svg hidden class="ex-canvas" viewBox="0 0 600 320" role="img" aria-label="Batas administratif Surabaya">' +
+        '<path fill="var(--surface)" stroke="var(--muted)" fill-rule="evenodd"/></svg>' +
+        '<p class="ex-note"><a href="https://www.geoboundaries.org/api/current/gbOpen/IDN/ADM2/">geoBoundaries ADM2</a> · BPS, WFP dan OCHA ROAP · ' +
+        '<a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a></p></div>';
+    mountReference(map);
+    const mapRoot = map.querySelector('[data-spatial]');
+    const updateMap = mountSpatial(mapRoot);
+    function filter(container) {
+        const jan = container.querySelector('[name=period]').value === 'jan';
+        const code = container.querySelector('[name=lot]').value;
+        return {lot: jan ? fixture.lots.find(lot => lot.id === code) : null,
+            cutoff: jan ? '1 Februari 2026, 00.00 WIB' : '1 Maret 2026, 00.00 WIB'};
+    }
+    function renderMap() {
+        const {lot, cutoff} = filter(map);
+        updateMap(spatialLot(fixture, lot));
+        map.querySelector('[data-map-cutoff]').textContent = 'Batas waktu data ' + cutoff +
+            (lot ? ' · ' + lot.id : ' · Tidak ada catatan pada periode ini.');
+    }
+    map.addEventListener('change', event => {
+        if (event.target.matches('select')) renderMap();
+    });
+    const publicLot = new URLSearchParams(location.search).get('lot');
+    if (fixture.lots.some(lot => lot.id === publicLot)) map.querySelector('[name=lot]').value = publicLot;
+    renderMap();
+
+    const report = root.querySelector('[data-report]');
+    report.innerHTML = '<div class="ex-map-toolbar">' + controls + '</div><div class="ex-results"></div>';
+    function renderReport() {
+        const {lot, cutoff} = filter(report);
+        const container = report.querySelector('.ex-results');
+        if (!lot) {
+            container.innerHTML = '<p>Tidak ada catatan pada periode ini. Batas data ' + esc(cutoff) + '.</p>';
+            return;
+        }
+        const {sent, received, verified} = getRecords(fixture, lot);
+        const ratio = received ? percent.format(verified / received) : 'Tidak berlaku';
+        const all = fixture.lots.map(row => getRecords(fixture, row));
+        const totalR = sum(all, row => row.received), totalV = sum(all, row => row.verified);
+        container.innerHTML = '<div class="ex-preview"><h2>Catatan ' + esc(lot.id) + '</h2><p class="ex-note">Batas data ' + esc(cutoff) +
+            '</p><div class="ex-flow">' + steps.map(([title], i) =>
+                '<button type="button" data-lot-stage="' + i + '">' + icon(i) + esc(title) + '</button>').join('') + '</div></div>' +
+            '<div><h2>Berapa yang terbukti digunakan?</h2>' + facts([['Dikirim',kg(sent)],['Diterima',kg(received)],['Terverifikasi',kg(verified)]]) +
+            '<button type="button" class="ex-btn ex-kpi" data-ratio>Pemakaian lot <b>' + ratio + '</b></button>' +
+            '<button type="button" class="ex-btn ex-kpi" data-ratio="cohort">Pemakaian seluruh kohor <b>' + percent.format(totalV/totalR) + '</b></button>' +
+            '<div class="ex-actions">' + readLink('journey','Ikuti tur contoh ↗') + ' ' +
+            '<a href="' + (offline ? '#map' : '/explore/map/?lot=' + encodeURIComponent(lot.id)) +
+            '" data-map-lot="' + esc(lot.id) + '">Lihat lokasi lot ↗</a></div></div>';
+    }
+    report.addEventListener('change', renderReport);
+    report.addEventListener('click', event => {
+        const button = event.target.closest('[data-lot-stage], [data-ratio], [data-map-lot]');
+        if (!button) return;
+        const {lot, cutoff} = filter(report);
+        if (button.dataset.mapLot) {
+            if (offline) {
+                map.querySelector('[name=lot]').value = button.dataset.mapLot;
+                map.querySelector('[name=period]').value = report.querySelector('[name=period]').value;
+                renderMap();
+            }
+            return;
+        }
+        if (button.dataset.lotStage !== undefined) {
+            const stage = Number(button.dataset.lotStage);
+            inspect(button, steps[stage][0], lotFacts(fixture, lot)[stage], 'Lot ' + lot.id + ' · Batas data ' + cutoff);
+        } else {
+            const rows = button.dataset.ratio === 'cohort' ? fixture.lots : [lot];
+            const totals = rows.map(item => getRecords(fixture, item));
+            const used = sum(totals, row => row.verified), received = sum(totals, row => row.received);
+            inspect(button, 'Pemakaian kompos terverifikasi', [
+                ['Terbukti digunakan', kg(used)], ['Diterima dalam periode', kg(received)],
+                ['Hasil', received ? percent.format(used/received) : 'Tidak berlaku'],
+                ['Rumus', 'Berat penggunaan terverifikasi ÷ berat penerimaan × 100%'],
+                ['Kohor', 'Penerimaan Januari 2026'], ['Batas data', cutoff],
+            ], 'Bukti pengiriman atau penerimaan saja belum membuktikan bahwa kompos telah digunakan.');
+        }
+    });
+    renderReport();
+}
+init().catch(error => {
+    const message = document.createElement('p');
+    message.setAttribute('role', 'status');
+    message.textContent = error.message;
+    root?.prepend(message);
+});
+
+})();</script></body></html>

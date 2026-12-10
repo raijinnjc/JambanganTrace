@@ -1,0 +1,86 @@
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs/promises');
+const {pathToFileURL} = require('node:url');
+const {chromium} = require(process.env.JT_PLAYWRIGHT_MODULE || 'playwright');
+
+const demo = pathToFileURL(path.resolve('demo/Jambangan Trace - Interactive Demo.html')).href;
+const output = path.resolve('.runtime/experience-qa');
+const server = process.env.JT_QA_LOCAL_BASE;
+const screens = [[1920,1080],[1440,900],[768,1024],[390,844],[360,800]];
+
+async function run(browser, width, height, useServer) {
+    const context = await browser.newContext({viewport:{width,height}, reducedMotion:'reduce', offline:!useServer});
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const name = useServer ? 'django' : 'offline';
+    const capture = async label => {
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), label + ' overflow');
+        await page.screenshot({path:path.join(output, name + '-' + width + '-' + label + '.png'),fullPage:true});
+    };
+    try {
+        await page.goto(useServer ? server + '/' : demo);
+        await page.getByRole('heading',{name:/Dari sisa makanan/}).waitFor();
+        await page.locator('[data-example="0"]').click();
+        assert.match(await page.locator('.ex-read').innerText(), /Asal bahan/);
+        await capture('intro');
+        await page.locator('.ex-hero').getByRole('link',{name:'Jelajahi demo'}).click();
+        await page.getByRole('heading',{name:'Jelajahi jejak kompos.'}).waitFor();
+        await page.locator('[data-ratio="cohort"]').click();
+        const dialog = page.locator('#ex-drawer');
+        assert.match(await dialog.innerText(),/60 kg/);
+        assert.match(await dialog.innerText(),/76 kg/);
+        assert.match(await dialog.innerText(),/78,95/);
+        await page.keyboard.press('Escape');
+        await dialog.waitFor({state:'hidden'});
+        assert.ok(await page.locator('[data-ratio="cohort"]').evaluate(el=>el===document.activeElement));
+        await page.getByRole('link',{name:/Ikuti tur contoh/}).click();
+        const tour = page.locator('[data-tour]');
+        await tour.getByText('Tahap 1 dari 6',{exact:true}).waitFor();
+        for (let i=0;i<5;i++) await tour.getByRole('button',{name:'Berikutnya',exact:true}).click();
+        assert.match(await tour.locator('.ex-step').innerText(), /50 kg/);
+        await capture('journey');
+        await page.locator('.experience .mast').getByRole('link',{name:'Jejak spasial'}).click();
+        const map = page.locator('[data-public-map]');
+        await map.getByText('Lokasi belum diketahui',{exact:true}).waitFor();
+        await map.locator('[data-feature-list]').getByRole('button',{name:/Asal F-002/}).click();
+        assert.match(await map.locator('[data-inspect-location]').innerText(), /Catatan induk tidak tersedia/);
+        await map.locator('[name=lot]').selectOption('L05');
+        assert.equal(await map.getByText('Lokasi belum diketahui',{exact:true}).count(),0);
+        await map.locator('[name=period]').selectOption('feb');
+        await map.getByText(/Tidak ada catatan pada periode ini/).waitFor();
+        await map.locator('[name=period]').selectOption('jan');
+        const canvas = map.locator('svg[data-canvas]');
+        const before = await canvas.getAttribute('viewBox');
+        await map.getByRole('button',{name:'Perbesar peta'}).click();
+        assert.notEqual(await canvas.getAttribute('viewBox'),before);
+        await map.getByRole('button',{name:'Setel ulang'}).click();
+        assert.equal(await canvas.getAttribute('viewBox'),before);
+        await map.getByText('Lapisan tampilan',{exact:true}).click();
+        await map.getByLabel('Lokasi pemanfaatan',{exact:true}).uncheck();
+        assert.equal(await map.locator('[data-feature-list]').getByRole('button',{name:/Pemanfaatan P04/}).count(),0);
+        await map.getByLabel('Lokasi pemanfaatan',{exact:true}).check();
+        await map.locator('[data-feature-list]').getByRole('button',{name:/Pemanfaatan P04/}).click();
+        await capture('spatial');
+        if (!useServer && width === 1440) {
+            await map.getByRole('button',{name:/Batas Surabaya/}).click();
+            await map.getByText(/Skema dan daftar catatan tetap tersedia/).waitFor();
+        }
+        assert.deepEqual(errors, []);
+    } finally {
+        await context.close();
+    }
+}
+
+(async()=>{
+    await fs.mkdir(output,{recursive:true});
+    const browser = await chromium.launch(process.env.JT_CHROME_BINARY ? {executablePath:process.env.JT_CHROME_BINARY} : {});
+    try {
+        for (const [width,height] of screens) await run(browser,width,height,false);
+        if (server) for (const [width,height] of screens) await run(browser,width,height,true);
+        console.log('First-visit navigation, guided journey, spatial controls, accessible list and responsive rendering checked.');
+    } finally {
+        await browser.close();
+    }
+})().catch(error=>{console.error(error);process.exitCode=1;});

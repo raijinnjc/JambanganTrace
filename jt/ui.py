@@ -20,3 +20,8 @@ def workspace(request, login=False):
         "account": account,
         "session_expired": request.GET.get("expired") == "1",
     })
+
+
+@require_GET
+def explore(request, screen="intro"):
+    return render(request, "explore.html", {"screen": screen})

@@ -6,6 +6,14 @@ Buka [Jambangan Trace · Simulasi interaktif](demo/Jambangan%20Trace%20-%20Inter
 
 Aplikasi Django menggunakan akun dan transaksi PostgreSQL dengan URL ruang kerja `/ringkasan/`, `/material/`, `/lot/` dan `/distribusi/`. Peran menentukan ruang kerja dan tindakan yang tersedia. `/masuk/` menangani sesi aplikasi. Bukti katalog berada di luar direktori statis.
 
+## Jelajahi produk
+
+Buka `/` untuk pengantar, `/explore/` untuk pemeriksaan lot baca saja, `/explore/journey/` untuk tur L01, atau `/explore/map/` untuk jejak spasial. Data publik berasal dari fixture terpisah yang hanya memuat catatan sintetis. Ruang kerja memerlukan akun pada `/masuk/` dan proyeksi lokasi per lot menggunakan peran serta batas waktu pelaporan.
+
+Skema lokasi dapat digunakan luring. Kode area adalah alias, sehingga dibuat tanpa koordinat, dan lokasi yang belum diketahui tersedia di daftar terpisah. Rujukan batas Surabaya dapat diminta secara opsional dari snapshot [geoBoundaries ADM2](https://www.geoboundaries.org/api/current/gbOpen/IDN/ADM2/), tahun data 2020, bersumber dari BPS, WFP dan OCHA ROAP dengan lisensi [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/). Jika batas gagal dimuat atau tidak lolos validasi, skema dan daftar tetap tersedia. Tidak ada permintaan data operasional ke penyedia batas.
+
+Gunakan `node scripts/browser_experience.cjs` untuk uji perjalanan pengunjung. Set `JT_QA_LOCAL_BASE` untuk menyertakan halaman Django dan `JT_PLAYWRIGHT_MODULE` bila Playwright dipasang di luar repositori. Tangkapan layar dibuat di `.runtime/experience-qa/`.
+
 ## Menjalankan secara lokal setelah prasyarat tersedia
 
 1. Gunakan CPython 3.12 di virtual environment proyek. Instal wheel sesuai lockfile macOS arm64. Sediakan PostgreSQL 17 melalui instalasi lokal yang berwenang. Versi yang dipatok meliputi Django 5.2.20, DRF 3.17.1 dan psycopg 3.3.9. [Django LTS](https://www.djangoproject.com/download/) · [PostgreSQL 17 untuk Homebrew](https://formulae.brew.sh/formula/postgresql@17)

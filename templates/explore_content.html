@@ -1,0 +1,35 @@
+<section data-view="intro">
+  <div class="ex-hero">
+    <div>
+      <h1>Dari sisa makanan, menjadi nilai yang dapat ditelusuri.</h1>
+      <p>Jambangan Trace membantu menelusuri perjalanan sisa makanan dari sumber, proses pengolahan menjadi kompos, hingga pemanfaatannya yang terverifikasi.</p>
+      <div class="ex-actions">
+        <a class="ex-primary" data-go="explore" href="/explore/">Jelajahi demo <span aria-hidden="true">↗</span></a>
+        <a data-go="how" href="/#cara-kerja">Lihat cara kerja <span aria-hidden="true">↓</span></a>
+      </div>
+      <p class="ex-note">Prototipe demonstrasi · Menggunakan data sintetis.</p>
+    </div>
+    <div class="ex-preview" aria-label="Pratinjau perjalanan kompos" data-preview></div>
+  </div>
+  <section class="ex-split" id="cara-kerja">
+    <div><h2>Mengapa ketertelusuran penting?</h2></div>
+    <div><p>Menghasilkan kompos merupakan satu tahap. Mengetahui asal bahannya, dasar penilaian mutunya, dan apakah kompos itu benar-benar digunakan merupakan tahap berikutnya.</p>
+    <p>Riset akademik tentang PDU Jambangan, Surabaya, menjadi konteks rancangan ini. Demo memperlihatkan cara menghubungkan catatan tersebut menggunakan contoh fiktif. Kecukupan prosedur yang sedang digunakan di PDU Jambangan belum diketahui.</p></div>
+  </section>
+  <section class="ex-split"><div><h2>Bagaimana cara kerjanya?</h2></div><ol class="ex-stages" data-stage-list></ol></section>
+  <section class="ex-split"><div><h2>Jejak spasial</h2><p>Lihat hubungan antara sumber bahan, fasilitas, penerima, dan lokasi pemanfaatan.</p></div><div data-map-preview></div></section>
+  <section class="ex-split"><div><h2>Manfaat yang ingin dicapai</h2></div><p>Catatan yang saling terhubung dapat membantu memeriksa asal bahan, meninjau keputusan mutu, memantau pengiriman, dan menghitung kompos yang terbukti dipakai. Catatan tersebut juga bisa menjadi dasar evaluasi beban dan efisiensi kerja. Manfaat ini masih perlu diuji dalam penggunaan nyata.</p></section>
+  <section class="ex-split"><h2>Ikuti perjalanan satu lot kompos.</h2><div><a class="ex-primary" data-go="journey" href="/explore/journey/">Mulai perjalanan <span aria-hidden="true">↗</span></a></div></section>
+</section>
+<section data-view="explore" hidden>
+  <div class="ex-pagehead"><h1>Jelajahi jejak kompos.</h1><p>Pilih satu kelompok bahan (lot) untuk melihat apa yang sudah dicatat dan apa yang belum dapat dibuktikan.</p></div>
+  <div class="ex-report" data-report></div>
+</section>
+<section data-view="journey" hidden>
+  <div class="ex-pagehead"><h1>Ikuti perjalanan kompos.</h1><p>Ikuti lot L01, sekelompok bahan yang diolah bersama. Seluruh catatan pada tur ini bersifat sintetis.</p></div>
+  <div class="ex-stepper" data-tour></div>
+</section>
+<section data-view="map" hidden>
+  <div class="ex-pagehead"><h1>Jejak spasial.</h1><p>Pilih lot dan periksa hubungan antarlokasi berdasarkan catatan proses, pengiriman, penerimaan, dan penggunaan.</p></div>
+  <div data-public-map></div>
+</section>

@@ -1,7 +1,7 @@
 from django.urls import path, re_path
 
 from jt.api import auth_view, resource
-from jt.ui import workspace
+from jt.ui import explore, workspace
 
 ROUTES = {
     "dashboard": {"GET": "dashboard"}, "kpis": {"GET": "kpis"}, "recap/lots": {"GET": "recap"},
@@ -17,6 +17,7 @@ ROUTES = {
     "lots/<uuid:pk>/allocations": {"GET": "allocations"},
     "lots/<uuid:pk>/close": {"POST": "lot.close"},
     "lots/<uuid:pk>/timeline": {"GET": "timeline"},
+    "lots/<uuid:pk>/spatial": {"GET": "spatial"},
     "quality/profiles": {"GET": "profiles"},
     "lots/<uuid:pk>/assessments": {"GET": "assessments", "POST": "assessment.new"},
     "assessments/<uuid:pk>": {"GET": "assessment", "PATCH": "assessment.edit"},
@@ -45,7 +46,11 @@ ROUTES = {
 }
 
 urlpatterns = [
-    path("", workspace),
+    path("", explore, name="intro"),
+    path("explore/", explore, {"screen": "explore"}, name="explore"),
+    path("explore/map/", explore, {"screen": "map"}, name="explore-map"),
+    path("explore/journey/", explore, {"screen": "journey"}, name="explore-journey"),
+    path("login/", workspace, {"login": True}),
     path("masuk/", workspace, {"login": True}, name="login"),
     path("ringkasan/", workspace, name="dashboard"),
     re_path(r"^material/(?:[\da-f-]{36}/|baru/)?$", workspace),

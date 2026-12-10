@@ -104,6 +104,25 @@ class AcceptanceTests(TransactionTestCase):
     def shipment(self,code="K02"):
         return Shipment.objects.get(code=code)
 
+    def test_explore_and_spatial_disclosure(self):
+        anonymous = Client()
+        for route in ("/", "/explore/", "/explore/map/", "/explore/journey/"):
+            self.assertEqual(anonymous.get(route).status_code, 200)
+        path = f"/api/v1/lots/{self.lot('L01').pk}/spatial"
+        self.assertEqual(anonymous.get(path).status_code, 401)
+        admin = self.client_for("ADM").get(path, JAN).json()["data"]
+        self.assertEqual([node["kind"] for node in admin["nodes"]], ["process"])
+        process = self.client_for("OLH").get(path, JAN).json()["data"]
+        source = [node for node in process["nodes"] if node["kind"] == "source"]
+        self.assertEqual(sum(node["location"] is None for node in source), 1)
+        self.assertNotIn("shipment", [node["kind"] for node in process["nodes"]])
+        client = self.client_for("LEP")
+        full = client.get(path, JAN).json()["data"]
+        self.assertEqual(sum(node["grams"] for node in full["nodes"] if node["status"] == "Terverifikasi"), 50000)
+        self.assertNotIn("evidence", str(full).lower())
+        earlier = client.get(path, {**JAN, "cutoff":"2026-01-09T00:00:00+07:00"}).json()["data"]
+        self.assertFalse(any(node["kind"] in ("shipment", "receipt", "use") for node in earlier["nodes"]))
+
     def test_AC01_authentication_csrf_logout_and_deactivation(self):
         browser=self.client_for("ADM")
         self.assertEqual(browser.get("/api/v1/auth/me").json()["data"]["alias"],"ADM")

@@ -11,7 +11,7 @@ const stages=[
  ['released_g','Rilis pertama','Kapasitas beku pada persetujuan pertama dalam kohor rilis.'],
  ['dispatched_g','Dikirim','Dikirim dari kohor rilis pertama hingga cutoff.'],
  ['received_g','Diterima','Massa dari kohor penerimaan.'],
- ['used_g','Pakai terverifikasi','Massa pakai efektif dari kohor penerimaan.'],
+ ['used_g','Terbukti digunakan','Massa pakai efektif dari kohor penerimaan.'],
  ['residue_g','Residu proses','Residu padat dari lot selesai dalam kohor proses.'],
 ];
 const wires='<svg viewBox="0 0 700 40" preserveAspectRatio="none" aria-hidden="true"><path d="M70 32h100l40-24h100l40 24h100l40-24h100l40 24" stroke="currentColor" stroke-width="1.4" vector-effect="non-scaling-stroke" opacity=".65" fill="none"/><g fill="currentColor"><circle cx="70" cy="32" r="3"/><circle cx="210" cy="8" r="3"/><circle cx="350" cy="32" r="3"/><circle cx="490" cy="8" r="3"/><circle cx="630" cy="32" r="3"/></g></svg>';
@@ -23,23 +23,24 @@ function materialStage(cards,index,selected){
   '" data-basis="'+esc(basis)+'" aria-pressed="'+String(index===selected)+'"><span>'+esc(title)+'</span> <b>'+esc(value)+'</b></button>';
 }
 
-function flow(cards,period,selected,filtered){
+function flow(cards,period,selected,lot){
  const btn=index=>materialStage(cards,index,selected);
  const [key,title,basis]=stages[selected];
  return '<section class="a-main" data-report-part="flow" data-flow-board><header><div><h2>Aliran kompos</h2>'+
   '<p class="cutoff">Cutoff '+esc(when(period.cutoff))+' · Menggunakan data sintetis</p></div><p class="cutoff">Basis tiap tahap berbeda</p></header>'+
+  '<details class="report-disclosure"><summary>Peta spasial</summary>'+(lot?'<div data-workspace-map data-lot-id="'+esc(lot)+'" data-cutoff="'+esc(period.cutoff)+'"></div>':'<p>Pilih satu lot melalui filter untuk melihat lokasi yang terkait.</p>')+'</details>'+
   '<div class="a-source" aria-label="Bahan dan residu">'+[0,1,7].map(btn).join('')+'</div>'+
   '<div class="a-stages">'+wires+[2,3,4,5,6].map(btn).join('')+'</div>'+
   '<div class="a-observe" data-flow-detail aria-live="polite"><small>'+esc(title)+'</small><strong>'+esc(mass(cards[key]))+
   '</strong><p class="flow-basis">'+esc(basis)+'</p></div>'+
-  (filtered?'<p class="cutoff">Masuk eksternal dan fraksi memakai kohor material.</p>':'')+'</section>';
+  (lot?'<p class="cutoff">Masuk eksternal dan fraksi memakai kohor material.</p>':'')+'</section>';
 }
 
 function ledger(metrics,cutoff){
  return '<section data-report-part="ledger" id="indicators"><h2>Indikator operasional</h2><div class="ledger">'+metrics.map(k=>{
   const data={title:k.title,description:k.formula,items:[['Hasil',k.value],['Pembilang',k.numerator??'Data belum tersedia'],
    ['Penyebut',k.denominator??'Data belum tersedia'],['Satuan basis',k.basis_unit],['Satuan hasil',k.unit],
-   ['Kohor',k.basis],['Cutoff',cutoff],['Cakupan',k.coverage]]};
+   ['Kohor',k.basis],['Batas waktu data',cutoff],['Cakupan',k.coverage]]};
   return '<button type="button" data-inspect="'+esc(JSON.stringify(data))+'"><span>'+esc(k.key)+'</span><span>'+esc(k.title)+
    '</span><strong>'+esc(k.value)+'</strong><i aria-hidden="true">↗</i></button>';
  }).join('')+'</div></section>';
@@ -67,7 +68,7 @@ export async function dashboard(filters,page,{signal,selected=6}={}){
   choose('lot','Saring lot',[['','Semua lot'],...lotChoices],lot)+
   '<div class="report-custom" '+(filters.period==='custom'?'':'hidden')+'>'+input('dari','Awal kohor',dari,'date')+
   input('sampai','Akhir kohor · eksklusif',sampai,'date')+
-  input('cutoff','Cutoff · WIB',cutoff.replace('+07:00',''),'datetime-local',{hint:'Kosong memakai akhir kohor atau waktu server.'})+
+  input('cutoff','Batas waktu data · WIB',cutoff.replace('+07:00',''),'datetime-local',{hint:'Kosong memakai akhir kohor atau waktu server.'})+
   '<button type="submit" class="details-button">Terapkan filter</button></div></form>';
  const attention=d.recap.items.flatMap(row=>(row.attention||[]).filter(key=>attentionLabels[key]).map(key=>
   '<article class="attention-item"><small>'+esc(attentionLabels[key])+'</small><p>'+link('lot/'+row.id+'/riwayat',row.code)+'</p></article>'));
@@ -90,9 +91,9 @@ export async function dashboard(filters,page,{signal,selected=6}={}){
   table(['Waktu','Akun','Aksi','Hasil','Alasan'],audit.items.map(row=>
   [esc(when(row.occurred_at)),esc(row.actor||'—'),esc(row.action),esc(row.result),esc(row.reason||'—')]))+'</details>':'';
  return '<article class="concept-a-report"><div class="a-intro" id="report"><div><p class="eyebrow">Ringkasan</p>'+
-  '<h1 id="page-title" tabindex="-1">Jejak operasional.</h1></div>'+toolbar+'</div><div class="report-error" role="status"></div>'+
+  '<h1 id="page-title" tabindex="-1">Jejak operasional.</h1><p class="flow-basis">Pantau perjalanan sisa makanan menjadi kompos, mulai dari pengolahan hingga pemanfaatannya.</p></div>'+toolbar+'</div><div class="report-error" role="status"></div>'+
   '<div data-report-part="partial">'+(d.period.partial?alert('Periode parsial. Cutoff berada di dalam kohor.','warn'):'')+'</div>'+
-  flow(d.cards,d.period,selected,!!filters.lot)+'<div class="a-work">'+recap+ledger(d.kpis,when(d.period.cutoff))+'</div>'+
+  flow(d.cards,d.period,selected,filters.lot)+'<div class="a-work">'+recap+ledger(d.kpis,when(d.period.cutoff))+'</div>'+
   '<div class="supplementary stack" data-report-part="supplementary"><details class="report-disclosure"><summary>Perlu perhatian · lot pada halaman ini</summary>'+(attention.length?
    '<div class="attention-list">'+attention.join('')+'</div>':alert('Tidak ada penanda pada halaman rekap ini.','neutral'))+'</details>'+auditPanel+'</div></article>';
 }

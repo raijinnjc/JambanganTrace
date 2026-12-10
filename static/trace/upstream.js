@@ -30,7 +30,7 @@ export async function materials(id, ctx) {
  const rows=data.items.map(x=>[link('material/'+x.id,x.code),esc(stamp(x.record_kind)),esc(stamp(x.material_class)),
   esc(x.parent_code||x.source_code||'Asal belum diketahui'),esc(stamp(x.path)),mass(x.net_g),mass(x.accepted_g),
   mass(x.rejected_g),mass(x.held_g),mass(x.available_g),badge(x.state)]);
- return heading('Jejak material.','Asal, timbang, inspeksi dan saldo bahan.',role('TER')?actionLink('material/baru','Tambah material'):'')+
+ return heading('Jejak material.','Catat bahan yang akan diolah dan telusuri asalnya.',role('TER')?actionLink('material/baru','Tambah material'):'')+
   '<div class="stack">'+ctx.searchForm('Cari material',opts(...materialChoice))+'<div data-search-results>'+panel('Catatan material',table(
    ['Material','Jenis','Kategori','Asal atau induk','Jalur','Neto','Diterima','Ditolak','Tertahan','Saldo','Status'],rows,[5,6,7,8,9])+pages(data))+'</div></div>';
 }
@@ -63,19 +63,19 @@ export async function lots(id, tab, ctx){
    command('lots','Simpan draf lot',input('method','Metode proses','Kompos konvensional'),{},{next:'lot/{id}/input'}));
  if(!id){
   const data=await api('lots?'+query({page:ctx.page,q:ctx.search}));
-  return heading('Jejak produksi.','Proses, mutu, dasar pelepasan, dan riwayat keputusan.',role('OLH')?actionLink('lot/baru','Buat lot'):'')+
+  return heading('Jejak produksi.','Satu lot merupakan kelompok bahan yang diproses bersama menjadi kompos.',role('OLH')?actionLink('lot/baru','Buat lot'):'')+
    '<div class="stack">'+ctx.searchForm('Cari lot')+'<div data-search-results>'+panel('Daftar lot',table(['Lot','Selesai','Proses','Mutu','Pelepasan','Keselamatan'],
    data.items.map(l=>[link('lot/'+l.id,l.code),esc(when(l.ended_at)),badge(l.status),badge(l.quality),badge(l.release),badge(l.safety)]))+pages(data))+'</div></div>';
  }
  const [l,events]=await Promise.all([api('lots/'+id),api('lots/'+id+'/timeline')]);
  const process=role('TER','OLH','MUT','LEP'), quality=role('MUT','LEP'), release=role('OLH','MUT','LEP');
  const tabs=[...(process?[['ikhtisar','Ikhtisar'],['input','Input dan Alokasi'],['neraca','Proses dan Neraca']]:[]),
-              ...(quality?[['mutu','Mutu']]:[]),...(release?[['rilis','Pelepasan'],['aman','Keselamatan']]:[]),['riwayat','Riwayat']];
+              ...(quality?[['mutu','Mutu']]:[]),...(release?[['rilis','Pelepasan'],['aman','Keselamatan']]:[]),['peta','Peta ketertelusuran'],['riwayat','Riwayat']];
  tab=tab||tabs[0][0];
  if(!tabs.some(([t])=>t===tab))return heading('Akses dibatasi','Panel ini memerlukan izin sesuai peran.');
  const base='lot/'+id;
  const nav='<div class="tabs" role="group" aria-label="Panel lot">'+tabs.map(([t,n])=>'<a class="tab" href="'+route(base+'/'+t)+'"'+(t===tab?' aria-current="page"':'')+'>'+esc(n)+'</a>').join('')+'</div>';
- const sections={ikhtisar:overview,input:allocate,neraca:reconcile,mutu:qualityPanel,rilis:releasePanel,aman:safetyPanel,riwayat:()=>timeline(events)};
+ const sections={ikhtisar:overview,input:allocate,neraca:reconcile,mutu:qualityPanel,rilis:releasePanel,aman:safetyPanel,peta:()=>'<h2>Jejak spasial</h2><div data-workspace-map data-lot-id="'+esc(l.id)+'"></div>',riwayat:()=>timeline(events)};
  return '<article class="lot-workbench" data-lot="'+esc(l.id)+'"><div class="lot-identity">'+
   heading(l.code,'Lot kompos · data sintetis','<div class="actions">'+badge(l.status)+badge(l.quality)+badge(l.release)+badge(l.safety)+'</div>')+
   lotTraceFlow(l,events)+'</div>'+nav+'<div class="lot-section panel-swap">'+await sections[tab](l,ctx)+'</div></article>';

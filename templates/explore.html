@@ -1,0 +1,32 @@
+{% load static %}
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jambangan Trace · Jelajahi jejak kompos</title>
+<link rel="icon" href="{% static 'trace/brand/favicon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'trace/concept-a.css' %}">
+<link rel="stylesheet" href="{% static 'trace/motion-controller.css' %}">
+<link rel="stylesheet" href="{% static 'trace/explore.css' %}">
+<script type="module" src="{% static 'trace/explore.js' %}"></script>
+</head>
+<body class="experience">
+<a class="ex-skip" href="#ex-main">Lewati ke konten</a>
+<header class="mast"><div class="wrap">
+<a href="/" aria-label="Jambangan Trace · Beranda">{% include "brand.html" %}</a>
+<nav class="nav" aria-label="Navigasi pengunjung">
+<a href="/" data-go="intro">Beranda</a>
+<a href="/explore/" data-go="explore">Jelajahi demo</a>
+<a href="/explore/map/" data-go="map">Jejak spasial</a>
+</nav>
+<a href="/masuk/" class="ex-login">Masuk ke ruang kerja</a>
+</div></header>
+<main class="wrap" id="ex-main" data-experience="{{ screen }}" tabindex="-1">
+{% include "explore_content.html" %}
+<noscript>Aktifkan JavaScript untuk membuka perjalanan interaktif, demo dan peta.</noscript>
+</main>
+<footer class="wrap ex-footer">Prototipe demonstrasi · Menggunakan data sintetis.</footer>
+<dialog id="ex-drawer" class="drawer" aria-labelledby="ex-drawer-title"><div data-ex-inspect></div></dialog>
+</body>
+</html>

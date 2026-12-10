@@ -1,0 +1,368 @@
+{
+  "label": "SESUAI PROFIL DEMO — BUKAN SERTIFIKASI MUTU",
+  "roles": {
+    "ADM": "Administrator",
+    "TER": "Petugas Penerimaan",
+    "OLH": "Operator Proses",
+    "MUT": "Penelaah Mutu",
+    "LEP": "Pemberi Persetujuan",
+    "DIS": "Petugas Distribusi",
+    "VER A": "Verifikator A",
+    "VER B": "Verifikator B"
+  },
+  "materials": [
+    [
+      "M-001",
+      "Eksternal",
+      "Campuran",
+      "SUM-01",
+      "Sortir",
+      280,
+      280,
+      0,
+      0,
+      0
+    ],
+    [
+      "M-002",
+      "Eksternal",
+      "Campuran",
+      "SUM-02",
+      "Sortir",
+      50,
+      50,
+      0,
+      0,
+      0
+    ],
+    [
+      "M-003",
+      "Eksternal",
+      "Campuran",
+      "SUM-03",
+      "Sortir",
+      60,
+      60,
+      0,
+      0,
+      0
+    ],
+    [
+      "M-004",
+      "Eksternal",
+      "Campuran",
+      "SUM-04",
+      "Sortir",
+      25,
+      25,
+      0,
+      0,
+      0
+    ],
+    [
+      "F-001",
+      "Fraksi",
+      "Sisa makanan hasil sortir",
+      "M-001",
+      "Kompos konvensional",
+      100,
+      100,
+      0,
+      0,
+      0
+    ],
+    [
+      "F-002",
+      "Fraksi",
+      "Sisa makanan hasil sortir",
+      "",
+      "Kompos konvensional",
+      60,
+      60,
+      0,
+      0,
+      0
+    ],
+    [
+      "F-003",
+      "Fraksi",
+      "Sisa makanan hasil sortir",
+      "M-002",
+      "Kompos konvensional",
+      40,
+      40,
+      0,
+      0,
+      0
+    ],
+    [
+      "F-004",
+      "Fraksi",
+      "Sisa makanan hasil sortir",
+      "M-003",
+      "Kompos konvensional",
+      60,
+      60,
+      0,
+      0,
+      0
+    ],
+    [
+      "F-005",
+      "Fraksi",
+      "Sisa makanan hasil sortir",
+      "",
+      "Kompos konvensional",
+      100,
+      100,
+      0,
+      0,
+      0
+    ],
+    [
+      "F-006",
+      "Fraksi",
+      "Sisa makanan hasil sortir",
+      "M-004",
+      "Kompos konvensional",
+      20,
+      20,
+      0,
+      0,
+      0
+    ]
+  ],
+  "lots": [
+    {
+      "id": "L01",
+      "date": "2026-01-05",
+      "phase": "Selesai",
+      "inputs": [
+        [
+          "F-001",
+          100
+        ],
+        [
+          "F-002",
+          60
+        ]
+      ],
+      "comp": 80,
+      "res": 20,
+      "loss": 60,
+      "quality": "Sesuai",
+      "release": "Disetujui",
+      "cap": 80,
+      "ship": 70,
+      "rec": 66,
+      "use": 50,
+      "p1": 3
+    },
+    {
+      "id": "L02",
+      "date": "2026-01-05",
+      "phase": "Selesai",
+      "inputs": [
+        [
+          "F-003",
+          40
+        ]
+      ],
+      "comp": 20,
+      "res": 5,
+      "loss": 15,
+      "quality": "Bukti tidak lengkap",
+      "release": "Belum dirilis",
+      "cap": 0,
+      "ship": 0,
+      "rec": 0,
+      "use": 0
+    },
+    {
+      "id": "L03",
+      "date": "2026-01-05",
+      "phase": "Selesai",
+      "inputs": [
+        [
+          "F-004",
+          60
+        ]
+      ],
+      "comp": 30,
+      "res": 10,
+      "loss": 20,
+      "quality": "Tidak sesuai",
+      "release": "Ditolak",
+      "cap": 0,
+      "ship": 0,
+      "rec": 0,
+      "use": 0,
+      "p1": 5
+    },
+    {
+      "id": "L04",
+      "date": "",
+      "phase": "Rekonsiliasi tertunda",
+      "inputs": [
+        [
+          "F-005",
+          100
+        ]
+      ],
+      "comp": 55,
+      "res": 20,
+      "loss": 0,
+      "quality": "Belum diuji",
+      "release": "Belum dirilis",
+      "cap": 0,
+      "ship": 0,
+      "rec": 0,
+      "use": 0
+    },
+    {
+      "id": "L05",
+      "date": "2026-01-05",
+      "phase": "Selesai",
+      "inputs": [
+        [
+          "F-006",
+          20
+        ]
+      ],
+      "comp": 10,
+      "res": 2,
+      "loss": 8,
+      "quality": "Sesuai",
+      "release": "Disetujui",
+      "cap": 10,
+      "ship": 10,
+      "rec": 10,
+      "use": 10,
+      "p1": 3
+    }
+  ],
+  "shipments": [
+    {
+      "id": "K01",
+      "lot": "L01",
+      "recipient": "Kebun Demo Utara",
+      "sent": 60,
+      "receipts": [
+        {
+          "id": "T01",
+          "mass": 40,
+          "claims": [
+            {
+              "id": "P01",
+              "mass": 35,
+              "owner": "VER A",
+              "status": "Terverifikasi"
+            }
+          ]
+        },
+        {
+          "id": "T02",
+          "mass": 20,
+          "claims": [
+            {
+              "id": "P02",
+              "mass": 15,
+              "owner": "VER A",
+              "status": "Terverifikasi"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K02",
+      "lot": "L01",
+      "recipient": "Kelompok Demo Selatan",
+      "sent": 10,
+      "receipts": [
+        {
+          "id": "T03",
+          "mass": 6,
+          "claims": [
+            {
+              "id": "P03",
+              "mass": 6,
+              "owner": "VER A",
+              "status": "Menunggu bukti"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "K03",
+      "lot": "L05",
+      "recipient": "Kebun Demo Timur",
+      "sent": 10,
+      "receipts": [
+        {
+          "id": "T04",
+          "mass": 10,
+          "claims": [
+            {
+              "id": "P04",
+              "mass": 10,
+              "owner": "VER A",
+              "status": "Terverifikasi"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metrics": [
+    [
+      "A",
+      "Kelengkapan ketertelusuran bahan",
+      "Lot selesai dengan kompos positif",
+      "Lot dengan semua asal dan catatan proses lengkap ÷ lot selesai berkompos"
+    ],
+    [
+      "B",
+      "Verifikasi ujung ke ujung",
+      "Lot selesai dengan kompos positif",
+      "Lot dengan seluruh rantai dan massa selesai diverifikasi ÷ lot selesai berkompos"
+    ],
+    [
+      "C",
+      "Verifikasi mutu efektif",
+      "Lot selesai dengan kompos positif",
+      "Lot dengan hasil final efektif dan bukti sah ÷ lot selesai berkompos"
+    ],
+    [
+      "D",
+      "Kesesuaian profil demo",
+      "Lot dengan putusan mutu final",
+      "Lot dengan hasil final terakhir Sesuai ÷ lot dengan hasil final"
+    ],
+    [
+      "E",
+      "Tingkat distribusi",
+      "Lot dirilis pertama kali dalam kohor",
+      "Massa kirim sah ÷ massa dengan persetujuan rilis pertama"
+    ],
+    [
+      "F",
+      "Tingkat pemakaian aktual",
+      "Penerimaan dalam kohor",
+      "Massa pakai terverifikasi efektif ÷ massa terima efektif"
+    ],
+    [
+      "G",
+      "Tingkat residu proses",
+      "Lot selesai dengan pasangan massa lengkap",
+      "Residu padat terukur ÷ input proses terukur"
+    ],
+    [
+      "H",
+      "Biaya operasi per kg sesuai dan dipakai",
+      "Seluruh lot selesai dan biaya lengkap",
+      "Biaya relevan kohor ÷ kg sesuai dan dipakai terverifikasi"
+    ]
+  ]
+}

@@ -10,7 +10,7 @@ from rest_framework.exceptions import AuthenticationFailed, NotAuthenticated, Pa
 from rest_framework.response import Response
 from rest_framework.views import exception_handler
 
-from . import downstream as down, quality as quality, read, reporting, upstream as up
+from . import downstream as down, quality as quality, read, reporting, spatial, upstream as up
 from .auth import sign_in, sign_out
 from .models import Assessment, Audit, Lot, Material, QualityProfile, Receipt, Recipient, Shipment, UsageClaim
 from .transactions import commit, db_now, get_record
@@ -132,6 +132,9 @@ def fetch(action, target, role, q):
         return read.collection(rows, q, lambda lot: read.lot_projection(lot, role), sort=("-created_at", "-pk"))
     if action == "lot":
         return read.lot_projection(get_record(Lot, target), role)
+    if action == "spatial":
+        cutoff = timestamp(q["cutoff"], "cutoff") if q.get("cutoff") else None
+        return spatial.projection(get_record(Lot, target), role, cutoff)
     if action == "timeline":
         cutoff = timestamp(q["cutoff"], "cutoff") if q.get("cutoff") else None
         return reporting.timeline(get_record(Lot, target), role, cutoff)

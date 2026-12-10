@@ -15,7 +15,7 @@ async function openSession(browser, viewport, role) {
     const page = await context.newPage();
     page.errors = [];
     page.on('pageerror', error => page.errors.push(error.message));
-    await page.goto(base);
+    await page.goto(new URL('/masuk/', base).href);
     await page.getByRole('button', { name: 'Masuk', exact: true }).waitFor();
     if (!role) return { context, page };
     const password = process.env['JT_PASSWORD_' + role.replace(' ', '_')];

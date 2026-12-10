@@ -7,7 +7,7 @@ export async function distribution(id,tab,ctx) {
  if(id==='baru')return dispatchForm(tab);
  if(!id){
   const result=await api('shipments?'+query({page:ctx.page}));
-  return heading('Jejak pemanfaatan.','Bedakan kirim, terima, klaim, dan pemakaian terverifikasi.',
+  return heading('Jejak pemanfaatan.','Kompos dihitung sebagai digunakan setelah bukti diperiksa oleh verifikator lain.',
     role('DIS')?actionLink('distribusi/baru','Catat pengiriman'):'')+panel('Pengiriman',table(
     ['Pengiriman','Lot','Penerima','Dikirim','Terima efektif','Pakai terverifikasi','Status'],
     result.items.map(x=>[link('distribusi/'+x.id,x.code),link('lot/'+x.lot_id+'/riwayat',x.lot),esc(x.recipient),

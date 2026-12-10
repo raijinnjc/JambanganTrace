@@ -24,7 +24,7 @@ async function capture(browser, width, height) {
         await page.goto(before);
         await page.locator('.a-main').waitFor();
         await page.screenshot({path:path.join(output,width+'-approved.png'),fullPage:true});
-        await page.goto(demo);
+        await page.goto(demo+'#ringkasan');
         await page.locator('.a-main').waitFor();
         const metric = page.locator('[data-metric="5"]');
         await metric.click();
@@ -42,7 +42,7 @@ async function capture(browser, width, height) {
             await page.getByRole('heading',{name:title,exact:true}).first().waitFor();
             assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' overflow');
             assert.equal(await page.locator('html').getAttribute('data-css-tokens'),'resolved');
-            assert.ok(await page.locator('.mast img').evaluate(img=>img.complete&&img.naturalWidth>0));
+            assert.ok(await page.locator('#app .mast img').evaluate(img=>img.complete&&img.naturalWidth>0));
             await page.screenshot({path:path.join(output,width+'-'+route.replaceAll('/','-')+'.png'),fullPage:true});
         }
         assert.deepEqual(errors,[]);
@@ -78,7 +78,7 @@ async function recordWorkflow(browser) {
         await page.locator('.a-main').waitFor();
     };
     try {
-        await page.goto(demo);
+        await page.goto(demo+'#ringkasan');
         await page.locator('[data-stage="5"]').click();
         await page.locator('[data-metric="5"]').click();
         await page.locator('#drawer[open]').waitFor();
