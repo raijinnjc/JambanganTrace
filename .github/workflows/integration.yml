@@ -96,6 +96,7 @@ jobs:
           name: concept-a-visual-qa
           path: |
             .runtime/experience-qa/*.png
+            .runtime/experience-qa/Perjalanan kompos.webm
             .runtime/screenshots/*.png
             .runtime/interactive-qa/*.png
             .runtime/interactive-qa/*.jpg

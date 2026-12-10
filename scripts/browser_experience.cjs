@@ -73,12 +73,41 @@ async function run(browser, width, height, useServer) {
     }
 }
 
+async function recordVisitor(browser) {
+    const context = await browser.newContext({
+        viewport:{width:1440,height:900},
+        recordVideo:{dir:output,size:{width:1440,height:900}},
+        offline:true,
+    });
+    const page = await context.newPage();
+    const recording = page.video();
+    try {
+        await page.goto(demo);
+        await page.locator('[data-example="0"]').click();
+        await page.waitForTimeout(700);
+        await page.locator('.ex-hero').getByRole('link',{name:'Jelajahi demo'}).click();
+        await page.getByRole('link',{name:/Ikuti tur contoh/}).click();
+        for (let stage=0;stage<5;stage++) {
+            await page.waitForTimeout(600);
+            await page.getByRole('button',{name:'Berikutnya',exact:true}).click();
+        }
+        await page.locator('.experience .mast').getByRole('link',{name:'Jejak spasial'}).click();
+        await page.locator('[data-public-map] [data-feature-list]').getByRole('button',{name:/Pemanfaatan P01/}).click();
+        await page.waitForTimeout(850);
+    } finally {
+        await context.close();
+    }
+    await recording.saveAs(path.join(output,'Perjalanan kompos.webm'));
+    await fs.unlink(await recording.path());
+}
+
 (async()=>{
     await fs.mkdir(output,{recursive:true});
     const browser = await chromium.launch(process.env.JT_CHROME_BINARY ? {executablePath:process.env.JT_CHROME_BINARY} : {});
     try {
         for (const [width,height] of screens) await run(browser,width,height,false);
         if (server) for (const [width,height] of screens) await run(browser,width,height,true);
+        await recordVisitor(browser);
         console.log('First-visit navigation, guided journey, spatial controls, accessible list and responsive rendering checked.');
     } finally {
         await browser.close();

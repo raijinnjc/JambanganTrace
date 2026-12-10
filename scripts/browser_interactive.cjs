@@ -34,7 +34,7 @@ async function capture(browser, width, height) {
         await page.locator('#drawer').waitFor({state:'hidden'});
         assert.ok(await metric.evaluate(button=>button===document.activeElement));
         const filters = await page.locator('.filters').elementHandle();
-        await page.locator('select[name=lot]').selectOption('L05');
+        await page.locator('#app select[name=lot]').selectOption('L05');
         assert.match(await page.locator('[data-stage="6"]').innerText(),/10 kg/);
         assert.ok(await page.locator('.filters').evaluate((el,previous)=>el===previous,filters));
         for(const [route,title] of screens){
@@ -58,7 +58,7 @@ async function recordWorkflow(browser) {
     const video = page.video();
     const go = async route => {
         await page.goto(demo+'#'+route);
-        await page.locator('main h1').waitFor();
+        await page.locator('#app main h1').waitFor();
     };
     const submit = async (command, fields={}) => {
         const form = page.locator('form[data-demo-command="'+command+'"]');
@@ -85,7 +85,7 @@ async function recordWorkflow(browser) {
         await page.waitForTimeout(420);
         await page.getByRole('button',{name:'Tutup'}).click();
         await page.locator('#drawer').waitFor({state:'hidden'});
-        await page.locator('select[name=lot]').selectOption('L05');
+        await page.locator('#app select[name=lot]').selectOption('L05');
         await signIn('TER');
         await page.getByRole('link',{name:'Material',exact:true}).click();
         await submit('material-save',{group:'Eksternal',source:'LAT',gross:'50',accepted:'50'});
