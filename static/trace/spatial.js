@@ -17,7 +17,8 @@ const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({
 const dateFormat = new Intl.DateTimeFormat('id-ID', {dateStyle:'medium', timeZone:'Asia/Jakarta'});
 const grams = new Intl.NumberFormat('id-ID', {maximumFractionDigits:3});
 const mass = value => value == null ? '—' : grams.format(value / 1000) + ' kg';
-const project = ([lon, lat]) => [(lon - 112.735) * 2300, (-7.268 - lat) * 2320];
+const project = ([lon, lat]) => [(lon - 112.7192) * 2300, (-7.2736 - lat) * 2320];
+const cityCamera = {x:0, y:0, size:650};
 const geoPath = surabaya.coordinates.map(polygon => polygon.map(ring =>
     ring.map((point, i) => (i ? 'L' : 'M') + project(point).map(value => value.toFixed(2)).join(' ')).join('') + 'Z',
 ).join('')).join('');
@@ -55,7 +56,8 @@ export function spatialMarkup(picker = '', replay = false) {
                 </div>
                 <div class="map-selection" data-inspect-location aria-live="polite"><p>Pilih titik untuk memeriksa catatan lot.</p></div>
                 <div class="map-attribution"><a href="https://www.geoboundaries.org/api/current/gbOpen/IDN/ADM2/" target="_blank" rel="noreferrer">BPS, WFP, OCHA ROAP / geoBoundaries</a>
-                    · 2020 · <a href="https://creativecommons.org/licenses/by/3.0/igo/" target="_blank" rel="noreferrer">CC BY 3.0 IGO</a></div>
+                    · 2020 · <a href="https://creativecommons.org/licenses/by/3.0/igo/" target="_blank" rel="noreferrer">CC BY 3.0 IGO</a>
+                    · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a></div>
             </div>
         </div>
         ${replay ? `<div class="map-replay" data-replay hidden><div><label for="trace-date">Riwayat lot</label><output for="trace-date" data-time-label></output></div>
@@ -75,7 +77,7 @@ export function mountSpatial(root, initial = {}) {
     const replay = root.querySelector('[data-replay]');
     const slider = replay?.querySelector('input');
     let payload = initial, picked = '', visible = [], positions = new Map(), dates = [];
-    let camera = {x:0,y:0,size:530};
+    let camera = {...cityCamera};
     let drag, blockClick = false;
 
     function viewBox() {
@@ -191,7 +193,7 @@ export function mountSpatial(root, initial = {}) {
             const xs = values.map(point => point[0]), ys = values.map(point => point[1]);
             const left = Math.min(...xs), top = Math.min(...ys), right = Math.max(...xs), bottom = Math.max(...ys);
             camera = {x:(left+right)/2, y:(top+bottom)/2, size:Math.max(right-left,bottom-top)+150};
-        } else camera = {x:0,y:0,size:530};
+        } else camera = {...cityCamera};
         refreshCamera();
     }
 

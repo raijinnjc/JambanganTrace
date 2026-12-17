@@ -58,7 +58,14 @@ async function run(browser, width, height, useServer) {
         assert.notEqual(await canvas.getAttribute('viewBox'),before);
         await map.getByRole('button',{name:'Setel ulang'}).click();
         assert.equal(await canvas.getAttribute('viewBox'),before);
-        if (!(await map.locator('.map-layers').getAttribute('open')!==null)) {
+        await map.locator('.map-surface').focus();
+        await page.keyboard.press('ArrowRight');
+        assert.notEqual(await canvas.getAttribute('viewBox'),before);
+        await map.getByRole('button',{name:'Fokus pada lot'}).click();
+        assert.notEqual(await canvas.getAttribute('viewBox'),before);
+        await map.getByRole('button',{name:'Setel ulang'}).click();
+
+        if (await map.locator('.map-layers').getAttribute('open') === null) {
             await map.getByText('Lapisan tampilan',{exact:true}).click();
         }
         await map.getByLabel('Lokasi pemanfaatan',{exact:true}).uncheck();
