@@ -1,0 +1,24 @@
+name: Retrieve Surabaya boundary
+on:
+  push:
+    branches: [feature/product-experience-geospatial]
+    paths: [.github/workflows/spatial-source.yml]
+permissions:
+  contents: read
+jobs:
+  boundary:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retrieve licensed city geometry
+        run: |
+          source=https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IDN/ADM2/geoBoundaries-IDN-ADM2_simplified.geojson
+          curl --fail --location --retry 1 --max-time 18 "$source" -o /tmp/boundaries.json || curl --fail --location --max-time 24 https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/9469f09/releaseData/gbOpen/IDN/ADM2/geoBoundaries-IDN-ADM2_simplified.geojson -o /tmp/boundaries.json
+          python - <<'PY'
+          import base64, json, re
+          data=json.load(open('/tmp/boundaries.json'))
+          rows=[f for f in data['features'] if re.search(r'\bsurabaya\b',f['properties']['shapeName'],re.I)]
+          assert len(rows)==1, [r['properties'] for r in rows]
+          payload=base64.b64encode(json.dumps(rows[0],separators=(',',':')).encode()).decode()
+          for n in range(0,len(payload),3000):
+              print('JT_GEO '+payload[n:n+3000])
+          PY
