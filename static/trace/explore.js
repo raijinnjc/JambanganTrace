@@ -1,4 +1,4 @@
-import {mountReference, mountSpatial, spatialMarkup} from './spatial.js';
+import {mountSpatial, spatialMarkup} from './spatial.js';
 import {drawerController, revealChange} from './motion-controller.js';
 
 const steps = [
@@ -62,41 +62,44 @@ function lotFacts(fixture, lot) {
 function spatialLot(fixture, lot) {
     if (!lot) return {};
     const nodes = [], links = [];
-    const add = (id, kind, label, code, grams, location, status, description, unverified = false) => {
-        nodes.push({id, kind, label, code, grams, location, status, description, unverified});
+    const january = day => '2026-01-' + String(day).padStart(2,'0');
+    const add = (id, kind, label, grams, site, status, description, day, verifiedOn) => {
+        nodes.push({id, kind, label, code:id, grams, site, status, description, date:january(day) + 'T09:00:00+07:00',
+            available:january(day), verifiedOn, unverified:status === 'Belum diverifikasi'});
         return id;
     };
-    const connect = (from, to, label, unverified = false) => links.push({
-        id: from + '/' + to, from, to, label, unverified,
-        description: 'Hubungan antara dua catatan sintetis. Posisi dan garis bersifat ilustratif.',
+    const connect = (from, to, label) => links.push({
+        id: from + '/' + to, from, to, label,
+        description: 'Hubungan antara dua catatan sintetis.',
     });
-    const process = add('lot-' + lot.id, 'process', 'Fasilitas pengolahan demo', lot.id,
-        lot.phase === 'Selesai' ? lot.comp * 1000 : null, 'Fasilitas sintetis', lot.phase,
-        'Kelompok bahan diproses di fasilitas fiktif dalam skenario ini.');
+    const process = add(lot.id, 'process', 'Fasilitas pengolahan demo',
+        lot.phase === 'Selesai' ? lot.comp * 1000 : null, 'PLANT', lot.phase,
+        'Fasilitas fiktif untuk demonstrasi di area Jambangan.', lot.phase === 'Selesai' ? 5 : 3);
     for (const [id, amount] of lot.inputs) {
         const material = fixture.materials.find(row => row[0] === id);
         const parent = fixture.materials.find(row => row[0] === material?.[3]);
         const source = add(id, 'source', parent ? 'Asal bahan ' + id : 'Asal ' + id + ' belum diketahui',
-            id, amount * 1000, parent?.[3], parent ? 'Asal tercatat' : 'Lokasi tidak diketahui',
-            parent ? 'Kode asal sintetis ' + parent[3] + ', terkait catatan induk ' + parent[0] + '. Koordinat tidak tersedia.' :
-                'Catatan induk tidak tersedia. Bahan tetap dapat ditelusuri sejak tercatat sebagai fraksi hasil sortir.', !parent);
+            amount * 1000, parent?.[3]?.replace(/-0/, '-'), parent ? 'Asal tercatat' : 'Lokasi belum diketahui',
+            parent ? 'Sumber fiktif terkait catatan induk ' + parent[0] + '.' :
+                'Catatan induk tidak tersedia. Bahan mulai dapat ditelusuri sejak dicatat sebagai fraksi hasil sortir.', 2);
         connect(source, process, 'Bahan ' + id + ' dipakai pada ' + lot.id);
     }
     for (const shipment of getRecords(fixture, lot).shipments) {
-        const sent = add(shipment.id, 'shipment', shipment.recipient, shipment.id, shipment.sent * 1000,
-            shipment.recipient, 'Dikirim', 'Tujuan dalam catatan pengiriman sintetis.');
+        const site = 'DEMO-' + Number(shipment.id.slice(1));
+        const sent = add(shipment.id, 'shipment', shipment.recipient, shipment.sent * 1000,
+            site, 'Dikirim', 'Tujuan pengiriman fiktif.', 10);
         connect(process, sent, 'Pengiriman ' + shipment.id);
         for (const receipt of shipment.receipts) {
-            const received = add(receipt.id, 'receipt', 'Penerimaan ' + receipt.id, receipt.id, receipt.mass * 1000,
-                shipment.recipient, 'Diterima', 'Penerimaan dicatat untuk pengiriman ' + shipment.id + '.');
+            const received = add(receipt.id, 'receipt', 'Penerimaan ' + receipt.id, receipt.mass * 1000,
+                site, 'Diterima', 'Penerimaan ditampilkan pada tujuan pengiriman ' + shipment.id + '.', 10 + Number(receipt.id.slice(1)));
             connect(sent, received, 'Catatan penerimaan ' + receipt.id);
             for (const claim of receipt.claims) {
                 const verified = claim.status === 'Terverifikasi';
-                const use = add(claim.id, 'use', 'Pemanfaatan ' + claim.id, claim.id, claim.mass * 1000,
-                    'Petak demonstrasi', claim.status,
-                    verified ? 'Penggunaan di petak fiktif diperiksa oleh verifikator berbeda.' :
-                        'Berat klaim ini belum masuk berat penggunaan terverifikasi.', !verified);
-                connect(received, use, 'Hubungan pemanfaatan ' + claim.id, !verified);
+                const use = add(claim.id, 'use', 'Pemanfaatan ' + claim.id, claim.mass * 1000,
+                    'PETAK-DEMO', verified ? 'Terverifikasi' : 'Belum diverifikasi',
+                    verified ? 'Pemanfaatan pada lokasi fiktif diperiksa oleh verifikator berbeda.' :
+                        'Berat klaim ini belum masuk berat penggunaan terverifikasi.', 15, verified ? january(17) : undefined);
+                connect(received, use, 'Hubungan pemanfaatan ' + claim.id);
             }
         }
     }
@@ -210,14 +213,7 @@ async function init() {
         '<option value="feb">Februari 2026</option></select></label><label>Lot <select name="lot">' +
         fixture.lots.map(lot => '<option>' + esc(lot.id) + '</option>').join('') + '</select></label>';
     const map = root.querySelector('[data-public-map]');
-    map.innerHTML = spatialMarkup(controls) + '<p class="ex-note" data-map-cutoff></p>' +
-        '<button class="ex-btn" type="button" data-reference aria-expanded="false" aria-controls="reference-boundary">Batas Surabaya · sumber daring</button>' +
-        '<div id="reference-boundary" data-reference-panel hidden><p class="ex-note" role="status"></p>' +
-        '<svg hidden class="ex-canvas" viewBox="0 0 600 320" role="img" aria-label="Batas administratif Surabaya">' +
-        '<path fill="var(--surface)" stroke="var(--muted)" fill-rule="evenodd"/></svg>' +
-        '<p class="ex-note"><a href="https://www.geoboundaries.org/api/current/gbOpen/IDN/ADM2/">geoBoundaries ADM2</a> · BPS, WFP dan OCHA ROAP · ' +
-        '<a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a></p></div>';
-    mountReference(map);
+    map.innerHTML = spatialMarkup(controls, true) + '<p class="ex-note" data-map-cutoff></p>';
     const mapRoot = map.querySelector('[data-spatial]');
     const updateMap = mountSpatial(mapRoot);
     function filter(container) {

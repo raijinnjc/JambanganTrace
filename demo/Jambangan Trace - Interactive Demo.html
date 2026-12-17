@@ -115,23 +115,76 @@
 .ex-facts dt { color: var(--muted); }
 .ex-facts dd { margin: 0; text-align: end; overflow-wrap: anywhere; }
 .ex-map { margin-block: 1rem; }
-.ex-map-toolbar, .ex-layers { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-bottom: .65rem; }
-.ex-map-toolbar label, .ex-layers label { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; }
+.map-workspace { container-type: inline-size; --marker: var(--accent); }
+.map-frame { display: grid; grid-template-columns: minmax(190px, 235px) minmax(0, 1fr); min-width: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.map-workbench { align-self: start; min-width: 0; max-height: 34rem; overflow: auto; padding: 1rem; }
+.ex-map-toolbar { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.map-workbench .ex-map-toolbar { display: grid; gap: .65rem; margin-bottom: 1rem; }
+.ex-map-toolbar label { display: grid; flex: 1; gap: .32rem; font-size: .8rem; }
+.map-workbench select { width: 100%; }
 .ex-map-toolbar select { min-height: 44px; }
-.ex-mapgrid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr); gap: 1rem; }
-.ex-canvas { width: 100%; min-height: 13rem; max-height: 27rem; display: block; border: 1px solid var(--line); background: radial-gradient(var(--line) 1px, transparent 1px) 0 0/14px 14px, var(--bg); color: var(--muted); }
-.ex-canvas text { fill: currentColor; font: 21px system-ui, sans-serif; pointer-events: none; paint-order: stroke; stroke: var(--bg); stroke-width: 5px; }
-.ex-canvas [data-feature] { cursor: pointer; }
-.ex-canvas [data-feature]:focus-visible { outline: none; }
-.ex-canvas [data-feature]:focus-visible .ex-target, .ex-canvas [aria-pressed="true"] .ex-target { stroke: var(--focus); stroke-width: 4; }
-.ex-canvas .ex-link { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
-.ex-canvas .ex-unverified { stroke: var(--warning); stroke-dasharray: 5 5; }
-.ex-map-list { min-width: 0; }
-.ex-map-list ul { margin: .35rem 0 1rem; padding: 0; list-style: none; }
-.ex-map-list button { width: 100%; text-align: start; overflow-wrap: anywhere; }
-.ex-map-list h3 { margin: .3rem 0; }
-.ex-map-list p { margin: .3rem 0; }
-.ex-unmapped { color: var(--warning); }
+.map-layers, .map-records { border-top: 1px solid var(--line); padding-block: .5rem; }
+.map-layers summary, .map-records summary { cursor: pointer; font-weight: 650; padding-block: .35rem; }
+.ex-layers { display: grid; gap: .12rem; padding-block: .3rem; }
+.ex-layers label { display: flex; align-items: center; gap: .48rem; min-height: 29px; color: var(--muted); cursor: pointer; font-size: .82rem; }
+.ex-layers input { margin: 0; accent-color: var(--accent); }
+.ex-layers i { width: .48rem; height: .48rem; border-radius: 50%; flex: 0 0 auto; background: var(--marker); }
+.map-viewport { min-width: 0; position: relative; border-left: 1px solid var(--line); --map-sea: #101c21; }
+.map-surface { position: relative; overflow: hidden; height: clamp(380px, 57vh, 635px); cursor: grab; touch-action: none; }
+.map-surface:active { cursor: grabbing; }
+.map-surface:focus-visible { outline: 2px solid var(--focus); outline-offset: -3px; }
+.ex-canvas { display: block; width: 100%; height: 100%; background: var(--map-sea); }
+.map-boundary { fill: #243932; stroke: #54766a; stroke-width: 1.05; vector-effect: non-scaling-stroke; }
+.map-place { font: 600 9px system-ui, sans-serif; fill: #9bb4aa; text-anchor: end; pointer-events: none; paint-order: stroke; stroke: #14231f; stroke-width: 2; }
+.map-place-city { font-size: 12px; letter-spacing: .17em; }
+.map-route { cursor: pointer; }
+.map-route-hit { fill: none; stroke: transparent; stroke-width: 20; vector-effect: non-scaling-stroke; }
+.map-route:focus-visible .map-connection, .map-route[aria-pressed=true] .map-connection { stroke-opacity: 1; stroke-width: 3; }
+.map-connection { fill: none; stroke: var(--marker); stroke-opacity: .68; stroke-width: 1.65; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.map-symbol { cursor: pointer; transform: scale(var(--map-symbol, 1)); }
+.map-marker { fill: #17241d; stroke: var(--marker); stroke-width: 2; }
+.map-marker-core { fill: var(--marker); pointer-events: none; }
+.map-symbol text { fill: var(--ink); font: 650 11px system-ui, sans-serif; pointer-events: none; paint-order: stroke; stroke: #10201b; stroke-width: 4; }
+.map-symbol:focus-visible .map-marker, .map-symbol[aria-pressed=true] .map-marker { stroke: var(--focus); stroke-width: 3.5; }
+.map-north { position: absolute; top: .9rem; left: 1rem; font-size: .82rem; color: #abc0b5; pointer-events: none; }
+.map-tools { position: absolute; top: .7rem; right: .7rem; display: grid; gap: .2rem; }
+.map-tools button, .map-clear { width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); color: var(--ink); font-size: 1.15rem; }
+.map-tools button:hover, .map-clear:hover { border-color: var(--accent); }
+.map-selection { position: absolute; left: .75rem; bottom: 2.25rem; max-width: min(330px, calc(100% - 4.1rem)); padding: .65rem .78rem; background: var(--bg); border: 1px solid var(--line); border-radius: 7px; font-size: .79rem; }
+.map-selection p { margin: 0; line-height: 1.45; color: var(--muted); }
+.map-selected-head { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; }
+.map-selected-head h3 { margin: 0; flex: 1 0 65%; font-size: .9rem; }
+.map-record-status { color: var(--accent); }
+.map-selected-head .map-clear { width: 28px; height: 28px; margin-inline-start: auto; }
+.map-selected-data { display: flex; gap: .65rem; align-items: baseline; margin-bottom: .35rem; }
+.map-selected-data strong { font-size: 1.15rem; color: var(--accent); }
+.map-alternatives { display:flex; flex-wrap:wrap; gap:.2rem .45rem; padding-top:.45rem; }
+.map-alternatives button { text-align:start; border:0; padding:.2rem 0; background:transparent; text-decoration:underline; cursor:pointer; }
+.map-records ul { padding: 0; list-style: none; margin: .35rem 0; }
+.map-records li + li { border-top: 1px solid var(--line); }
+.map-records button { width: 100%; min-height: 32px; text-align: start; background: transparent; border: 0; padding: .35rem .25rem; color: var(--muted); cursor: pointer; }
+.map-records button:hover, .map-records button[aria-pressed=true] { color: var(--accent); }
+.map-records h3, .map-records p { margin-block: .45rem; font-size: .81rem; }
+.map-attribution { position: absolute; right: 0; bottom: 0; max-width: 100%; padding: .22rem .45rem; background: var(--bg); color: var(--muted); font-size: .63rem; text-align: right; }
+.map-replay { display: grid; grid-template-columns: minmax(130px, .6fr) 2fr; align-items: center; gap: .75rem; padding: .75rem 1rem; background: var(--surface); }
+.map-replay output { display: block; color: var(--accent); font-weight: 600; }
+.map-replay-controls { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: .65rem; align-items: center; }
+.map-replay input { width: 100%; accent-color: var(--accent); }
+.map-note { margin-top: .6rem; }
+@container (max-width: 650px) {
+  .map-frame { grid-template-columns: minmax(0,1fr); }
+  .map-workbench { padding: .75rem; max-height: none; }
+  .map-workbench .ex-map-toolbar { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .map-viewport { border-left: 0; border-top: 1px solid var(--line); }
+  .map-layers .ex-layers { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .map-records [data-feature-list] { max-height: 12rem; overflow: auto; }
+  .map-surface { height: 390px; }
+}
+@container (max-width: 440px) {
+  .map-selection { left: .45rem; bottom: 2.25rem; max-width: calc(100% - .9rem); }
+  .map-tools { top: .45rem; right: .45rem; }
+  .map-replay { grid-template-columns: minmax(0,1fr); }
+}
 .ex-results { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 1rem; margin-block: 1rem; }
 .ex-results button { margin: .25rem .25rem .25rem 0; }
 .ex-kpi { width: 100%; text-align: start; margin: 0; }
@@ -139,14 +192,13 @@
 .ex-map-grid-label { color: var(--muted); }
 [hidden] { display: none !important; }
 @media (max-width: 850px) {
-  .ex-hero, .ex-split, .ex-mapgrid, .ex-step, .ex-results { grid-template-columns: minmax(0,1fr); }
+  .ex-hero, .ex-split, .ex-step, .ex-results { grid-template-columns: minmax(0,1fr); }
   .ex-hero { gap: 1.6rem; }
 }
 @media (max-width: 660px) {
   .experience .mast .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; }
   .experience .mast .nav { flex-basis: 100%; order: 3; margin: 0; }
   .experience .mast .nav a { padding-inline: .45rem; }
-  .ex-canvas { min-height: 10rem; }
 }
 
 </style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMiIgZmlsbD0iIzBCMTAwRSIvPjxwYXRoIGZpbGw9IiNDMkYzOUMiIGQ9Ik04IDhINTZWMjBIMzhWNDNRMzggNTYgMjUgNTZIOFY0NEgyNFEyNiA0NCAyNiA0MVYyMEg4WiIgLz48cGF0aCBmaWxsPSIjQzJGMzlDIiBkPSJNNDQgMjZINTZWNTZINDRaIiAvPjwvc3ZnPg=="></head>
@@ -190,7 +242,7 @@
   <div class="ex-stepper" data-tour></div>
 </section>
 <section data-view="map" hidden>
-  <div class="ex-pagehead"><h1>Jejak spasial.</h1><p>Pilih lot dan periksa hubungan antarlokasi berdasarkan catatan proses, pengiriman, penerimaan, dan penggunaan.</p></div>
+  <div class="ex-pagehead"><h1>Jejak spasial.</h1><p>Ikuti lokasi bahan dan kompos di peta Surabaya. Pilih lot, tampilkan lapisan, atau geser tanggal untuk melihat perubahan jejaknya.</p></div>
   <div data-public-map></div>
 </section>
 </main>
@@ -1334,189 +1386,278 @@ function drawerController(dialog) {
  };
 }
 
-const spatialLabels = {
+// Surabaya ADM2, 2020. BPS, WFP and OCHA ROAP via geoBoundaries. CC BY 3.0 IGO.
+const surabaya = {"type":"MultiPolygon","coordinates":[[[[112.65634340000008,-7.356820099999936],[112.66242490000002,-7.351342899999963],[112.67646780000007,-7.351013],[112.6952056,-7.343425599999932],[112.70467470000006,-7.336152799999979],[112.71610110000006,-7.339933],[112.7156801000001,-7.341827499999965],[112.7198423000001,-7.342963899999972],[112.71972650000009,-7.34449989999996],[112.72718930000008,-7.34844389999995],[112.73315420000006,-7.348126699999966],[112.73342890000004,-7.346590299999946],[112.73631280000006,-7.346227499999941],[112.73677060000011,-7.344796499999973],[112.7419814000001,-7.345201799999927],[112.74302670000009,-7.340814899999941],[112.75346370000011,-7.34223019999996],[112.75540920000003,-7.336743199999944],[112.76650990000007,-7.33833629999998],[112.76728050000008,-7.34163929999994],[112.77014150000002,-7.339232299999935],[112.77747810000005,-7.341127799999981],[112.77943410000012,-7.342612599999939],[112.77947230000007,-7.344696399999975],[112.78373710000005,-7.345486],[112.78893270000003,-7.343962499999975],[112.79364770000007,-7.346391],[112.79868310000006,-7.344906199999969],[112.81280980000008,-7.346290899999929],[112.8196249,-7.343326199999979],[112.82663120000007,-7.343308599999943],[112.82782570000006,-7.338004799999965],[112.83210870000005,-7.332294],[112.83395280000002,-7.325572099999931],[112.84253,-7.31697],[112.84579,-7.30978],[112.84679950000009,-7.287391399999933],[112.84556220000002,-7.282632499999977],[112.842802,-7.275922399999956],[112.8395660000001,-7.274209199999973],[112.84066050000001,-7.271829799999978],[112.83640130000003,-7.266410499999949],[112.83589560000007,-7.262543899999969],[112.833427,-7.259153199999957],[112.82555690000004,-7.25614319999994],[112.8232369000001,-7.256749899999932],[112.82345110000006,-7.25507239999996],[112.81609850000007,-7.251681699999949],[112.8108744000001,-7.257269299999962],[112.81002280000007,-7.254397199999971],[112.80654850000008,-7.255679599999951],[112.80702480000002,-7.252163899999971],[112.80408880000005,-7.251961899999969],[112.8012453,-7.242374799999936],[112.7998189000001,-7.242488499999979],[112.79619910000008,-7.238485199999957],[112.79378710000003,-7.230588499999953],[112.79127,-7.22691],[112.7887300000001,-7.22576],[112.78738,-7.21926],[112.78487,-7.21723],[112.78029720000006,-7.208758599999953],[112.77639220000003,-7.208541499999967],[112.77419150000003,-7.206217299999935],[112.77444720000005,-7.203015099999959],[112.76479820000009,-7.196254599999975],[112.75996550000002,-7.195896],[112.75204,-7.1999],[112.74612,-7.19674],[112.74865000000011,-7.1952],[112.74796,-7.19441],[112.74332,-7.19434],[112.72359,-7.198],[112.72434,-7.19987],[112.73153,-7.19851],[112.73198,-7.20008],[112.73063,-7.20124],[112.73198,-7.20122],[112.73291,-7.20344],[112.73273,-7.20665],[112.72984,-7.20715],[112.73047,-7.20877],[112.72859,-7.20913],[112.72559,-7.20277],[112.72446,-7.20327],[112.72711,-7.20937],[112.72571,-7.20976],[112.71991590000005,-7.198337099999947],[112.71744850000005,-7.199137399999927],[112.71739,-7.20104],[112.72010000000012,-7.20745],[112.72178,-7.2082],[112.7216800000001,-7.21021],[112.71901180000009,-7.206717],[112.7157519000001,-7.208192299999951],[112.71296790000008,-7.207407],[112.71566,-7.21365],[112.71364770000002,-7.216469],[112.70928210000011,-7.217710099999977],[112.7105762000001,-7.220585799999981],[112.70872760000009,-7.223265399999946],[112.7065500000001,-7.22332],[112.70603,-7.22475],[112.70525,-7.22127],[112.70326690000002,-7.22014669999993],[112.69581,-7.22341],[112.68839,-7.22342],[112.68604,-7.22551],[112.68037,-7.2234],[112.68023,-7.22153],[112.67813,-7.22147],[112.67793,-7.22023],[112.67709,-7.22382],[112.671,-7.22244],[112.66837,-7.22011],[112.6689646000001,-7.218795099999966],[112.66740360000006,-7.216568],[112.6660902000001,-7.217177099999958],[112.66293,-7.20999],[112.667897,-7.204872899999941],[112.67013370000006,-7.204777699999966],[112.66932470000006,-7.20373079999996],[112.676701,-7.196259299999952],[112.68041290000008,-7.199162199999932],[112.68141230000003,-7.198400799999945],[112.68274480000002,-7.196497199999953],[112.68169780000005,-7.193689499999948],[112.67812870000012,-7.190358199999935],[112.6759396000001,-7.19131],[112.6750829,-7.19349909999994],[112.67636790000006,-7.195117099999948],[112.67118060000007,-7.20078019999994],[112.67022880000002,-7.199971199999936],[112.66737350000005,-7.202731399999948],[112.66767690000006,-7.20462109999994],[112.66271630000006,-7.209658699999977],[112.66003,-7.20714],[112.66098220000003,-7.203534199999979],[112.66232060000004,-7.203385499999968],[112.6621421000001,-7.201690099999951],[112.66520570000012,-7.198715799999945],[112.66390750000005,-7.196927499999958],[112.66387320000001,-7.19389979999994],[112.66102880000005,-7.193307499999946],[112.65917210000009,-7.196354399999962],[112.65445710000006,-7.196051599999976],[112.6348190000001,-7.199635499999943],[112.61344150000002,-7.209043],[112.59916690000011,-7.203226099999938],[112.5926895,-7.202303899999947],[112.59233860000006,-7.207057],[112.5984496000001,-7.212452299999939],[112.59465780000005,-7.214729599999941],[112.596466,-7.216381399999932],[112.59805290000008,-7.215494499999977],[112.60074610000004,-7.216823],[112.597702,-7.219065499999942],[112.59731290000002,-7.222022899999956],[112.59325400000012,-7.215495899999951],[112.59154500000011,-7.222788199999968],[112.59694660000002,-7.223520099999973],[112.59877010000002,-7.227179399999955],[112.59781640000006,-7.228493599999979],[112.60460640000008,-7.232768799999974],[112.6038665000001,-7.237234],[112.6064986,-7.240386299999955],[112.6019897000001,-7.246485599999971],[112.6065215000001,-7.248613199999966],[112.6145553,-7.248207399999956],[112.61424250000005,-7.252400699999953],[112.61790460000009,-7.252652],[112.6172027,-7.257561599999974],[112.6262283000001,-7.261333299999933],[112.62930290000008,-7.259722599999975],[112.63233180000009,-7.26173579999994],[112.63136280000003,-7.274660899999958],[112.62640370000008,-7.277211499999964],[112.62816610000004,-7.278729299999952],[112.62671650000004,-7.282863499999962],[112.62865280000005,-7.289640099999929],[112.62622060000001,-7.300080099999946],[112.62869260000002,-7.301264099999969],[112.62941890000002,-7.311640399999931],[112.63659440000004,-7.311503099999925],[112.637001,-7.313098699999955],[112.64949260000003,-7.314581799999928],[112.64833670000007,-7.318987499999935],[112.6508788000001,-7.321515399999953],[112.64850910000007,-7.335300299999972],[112.65383150000002,-7.338997799999959],[112.65575410000008,-7.342586],[112.65438080000001,-7.356211199999962],[112.65634340000008,-7.356820099999936]]],[[[112.66586010000003,-7.197317899999973],[112.66495820000011,-7.192100899999957],[112.66358470000011,-7.193138599999941],[112.6644490000001,-7.194147399999963],[112.66458110000008,-7.197079899999949],[112.66586010000003,-7.197317899999973]]]]};
+
+
+
+const layers = {
     source: 'Sumber bahan', process: 'Fasilitas pengolahan', shipment: 'Lokasi penerima',
     receipt: 'Penerimaan', use: 'Lokasi pemanfaatan',
 };
-
-const columns = ['source', 'process', 'shipment', 'receipt', 'use'];
+const colors = {source:'#7fd6b4', process:'#c9f996', shipment:'#81b7ff', receipt:'#b1d4ff', use:'#e1adff'};
+// Fictional field sites, positioned for the demo. Only these explicit aliases can place a marker.
+const sites = {
+    'SUM-1':[112.673,-7.278], 'SUM-2':[112.709,-7.237], 'SUM-3':[112.773,-7.273], 'SUM-4':[112.653,-7.248],
+    PLANT:[112.720,-7.315], 'DEMO-1':[112.750,-7.252], 'DEMO-2':[112.746,-7.327],
+    'DEMO-3':[112.787,-7.283], 'PETAK-DEMO':[112.778,-7.308],
+};
 const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char]);
-const grams = new Intl.NumberFormat('id-ID', {maximumFractionDigits: 3});
-const spatialMass = value => value == null ? 'Belum tersedia' : grams.format(value / 1000) + ' kg';
+const dateFormat = new Intl.DateTimeFormat('id-ID', {dateStyle:'medium', timeZone:'Asia/Jakarta'});
+const grams = new Intl.NumberFormat('id-ID', {maximumFractionDigits:3});
+const mass = value => value == null ? '—' : grams.format(value / 1000) + ' kg';
+const project = ([lon, lat]) => [(lon - 112.735) * 2300, (-7.268 - lat) * 2320];
+const geoPath = surabaya.coordinates.map(polygon => polygon.map(ring =>
+    ring.map((point, i) => (i ? 'L' : 'M') + project(point).map(value => value.toFixed(2)).join(' ')).join('') + 'Z',
+).join('')).join('');
+const layerChoices = {...layers, links:'Hubungan antarcatatan', status:'Status verifikasi', boundary:'Batas kota'};
 
-function spatialMarkup(picker = '') {
-    return '<section class="ex-map" data-spatial><div class="ex-map-toolbar">' + picker +
-        '<button type="button" class="ex-btn" data-zoom="in" aria-label="Perbesar peta">+</button>' +
-        '<button type="button" class="ex-btn" data-zoom="out" aria-label="Perkecil peta">−</button>' +
-        '<button type="button" class="ex-btn" data-zoom="fit">Fokus pada lot</button>' +
-        '<button type="button" class="ex-btn" data-zoom="reset">Setel ulang</button></div>' +
-        '<details><summary>Lapisan tampilan</summary><div class="ex-layers">' +
-        [...Object.entries(spatialLabels), ['links','Hubungan ketertelusuran'], ['status','Status verifikasi']]
-            .map(([key, label]) => '<label><input type="checkbox" data-layer="' + key + '" checked> ' + label + '</label>').join('') +
-        '</div></details><p class="ex-note">Skema lokasi sintetis tanpa peta dasar. Posisi bersifat ilustratif dan garis menunjukkan hubungan catatan. Skema tidak menunjukkan rute atau jarak perjalanan.</p>' +
-        '<div class="ex-mapgrid"><svg class="ex-canvas" role="group" aria-label="Skema hubungan lokasi" data-canvas></svg>' +
-        '<div class="ex-map-list"><div data-inspect-location aria-live="polite"><p>Pilih titik atau hubungan untuk memeriksa catatan.</p></div>' +
-        '<details open><summary>Daftar lokasi dan hubungan</summary><div data-feature-list></div></details></div></div></section>';
+function placeLabel(label, lon, lat, city = false) {
+    const [x, y] = project([lon, lat]);
+    return '<text class="map-place' + (city ? ' map-place-city' : '') + '" x="' + x + '" y="' + y + '">' + label + '</text>';
+}
+const geography = '<path class="map-boundary" fill-rule="evenodd" d="' + geoPath + '"/>' +
+    placeLabel('SURABAYA',112.728,-7.225,true) + placeLabel('Jambangan',112.71602,-7.3217);
+const help = 'Titik operasi adalah contoh fiktif. Garis menghubungkan catatan lot.';
+
+function spatialMarkup(picker = '', replay = false) {
+    return `<section class="ex-map map-workspace" data-spatial>
+        <div class="map-frame">
+            <aside class="map-workbench" aria-label="Pengaturan peta">
+                ${picker ? '<div class="ex-map-toolbar">' + picker + '</div>' : ''}
+                <details class="map-layers" ${picker ? 'open' : ''}><summary>Lapisan tampilan</summary><div class="ex-layers">
+                    ${Object.entries(layerChoices).map(([key, label]) => `<label><input type="checkbox" data-layer="${key}" checked>
+                        ${colors[key] ? '<i aria-hidden="true" style="--marker:' + colors[key] + '"></i>' : ''}<span>${label}</span></label>`).join('')}
+                </div></details>
+                <details class="map-records"><summary>Daftar lokasi dan hubungan</summary><div data-feature-list></div></details>
+            </aside>
+            <div class="map-viewport">
+                <div class="map-surface" role="group" tabindex="0" aria-label="Peta Surabaya. Gunakan tombol panah untuk menggeser.">
+                    <svg class="ex-canvas" role="group" aria-label="Jejak lot di Surabaya" data-canvas></svg>
+                    <span class="map-north" aria-label="Utara">↑ N</span>
+                </div>
+                <div class="map-tools" aria-label="Navigasi peta">
+                    <button type="button" data-zoom="in" aria-label="Perbesar peta" title="Perbesar">+</button>
+                    <button type="button" data-zoom="out" aria-label="Perkecil peta" title="Perkecil">−</button>
+                    <button type="button" data-zoom="fit" aria-label="Fokus pada lot" title="Fokus pada lot">⊙</button>
+                    <button type="button" data-zoom="reset" aria-label="Setel ulang" title="Tampilkan Surabaya">↺</button>
+                </div>
+                <div class="map-selection" data-inspect-location aria-live="polite"><p>Pilih titik untuk memeriksa catatan lot.</p></div>
+                <div class="map-attribution"><a href="https://www.geoboundaries.org/api/current/gbOpen/IDN/ADM2/" target="_blank" rel="noreferrer">BPS, WFP, OCHA ROAP / geoBoundaries</a>
+                    · 2020 · <a href="https://creativecommons.org/licenses/by/3.0/igo/" target="_blank" rel="noreferrer">CC BY 3.0 IGO</a></div>
+            </div>
+        </div>
+        ${replay ? `<div class="map-replay" data-replay hidden><div><label for="trace-date">Riwayat lot</label><output for="trace-date" data-time-label></output></div>
+            <div class="map-replay-controls"><button class="ex-btn" type="button" data-time="-1" aria-label="Tanggal sebelumnya">‹</button>
+            <input id="trace-date" type="range" min="0" max="0" value="0">
+            <button class="ex-btn" type="button" data-time="1" aria-label="Tanggal berikutnya">›</button></div></div>` : ''}
+        <p class="ex-note map-note">${help} Riwayat ini berasal dari catatan lot, tanpa GPS langsung.</p>
+    </section>`;
 }
 
 function mountSpatial(root, initial = {}) {
     const svg = root.querySelector('[data-canvas]');
+    const surface = svg.parentElement;
     const list = root.querySelector('[data-feature-list]');
+    if (matchMedia('(max-width: 660px)').matches) root.querySelector('.map-layers').open = false;
     const details = root.querySelector('[data-inspect-location]');
-    let payload = initial, picked = '', base = [0, 0, 900, 340];
+    const replay = root.querySelector('[data-replay]');
+    const slider = replay?.querySelector('input');
+    let payload = initial, picked = '', visible = [], positions = new Map(), dates = [];
+    let camera = {x:0,y:0,size:530};
+    let drag, blockClick = false;
 
-    function setBox(values) { svg.setAttribute('viewBox', values.join(' ')); }
+    function viewBox() {
+        const aspect = surface.clientWidth && surface.clientHeight ? surface.clientWidth / surface.clientHeight : 1.45;
+        const w = camera.size * Math.max(1, aspect);
+        const h = camera.size / Math.min(1, aspect);
+        return [camera.x - w/2, camera.y - h/2, w, h];
+    }
+
+    function refreshCamera() {
+        const box = viewBox();
+        svg.setAttribute('viewBox', box.join(' '));
+        // Keep the points legible independently of map scale.
+        const pixel = box[2] / (surface.clientWidth || 600);
+        svg.style.setProperty('--map-symbol', pixel);
+    }
+
     function select(item) {
         picked = item.id;
         for (const button of root.querySelectorAll('[data-feature]')) {
-            button.setAttribute('aria-pressed', String(button.dataset.feature === picked));
+            button.setAttribute('aria-pressed', String((button.dataset.featureIds || button.dataset.feature).split(' ').includes(picked)));
         }
-        details.innerHTML = '<h3>' + safe(item.label) + '</h3><p>' + safe(item.description) + '</p>' +
-            '<dl class="ex-facts"><div><dt>Catatan</dt><dd>' + safe(item.code || '—') + '</dd></div>' +
-            '<div><dt>Berat tercatat</dt><dd>' + spatialMass(item.grams) + '</dd></div>' +
-            (item.status ? '<div><dt>Status</dt><dd>' + safe(item.status) + '</dd></div>' : '') +
-            (item.date ? '<div><dt>Waktu</dt><dd>' + safe(new Intl.DateTimeFormat('id-ID', {dateStyle:'medium',timeZone:'Asia/Jakarta'}).format(new Date(item.date))) + '</dd></div>' : '') +
-            '</dl>';
+        const status = item.status ? '<span class="map-record-status">' + safe(item.status) + '</span>' : '';
+        const associated = item.site && Object.hasOwn(sites,item.site) ? visible.filter(node => node.site === item.site && node.id !== picked) : [];
+        details.innerHTML = '<div class="map-selected-head"><h3>' + safe(item.label) + '</h3>' + status +
+            '<button type="button" class="map-clear" data-clear aria-label="Tutup detail lokasi">×</button></div>' +
+            '<div class="map-selected-data">' + (item.grams != null ? '<strong>' + mass(item.grams) + '</strong>' : '') +
+            (item.date ? '<span>' + safe(dateFormat.format(new Date(item.date))) + '</span>' : '') + '</div>' +
+            '<p>' + safe(item.description) + '</p>' + (associated.length ? '<div class="map-alternatives">' +
+                associated.map(node => '<button type="button" data-feature="' + safe(node.id) + '">' + safe(node.code) + ' · ' + safe(layers[node.kind]) + '</button>').join('') + '</div>' : '');
     }
 
-    function draw({reset = false} = {}) {
+    function clear() {
+        picked = '';
+        for (const point of root.querySelectorAll('[data-feature]')) point.setAttribute('aria-pressed','false');
+        details.innerHTML = '<p>Pilih titik untuk memeriksa catatan lot.</p>';
+    }
+
+    function draw() {
         const enabled = new Set([...root.querySelectorAll('[data-layer]:checked')].map(input => input.dataset.layer));
-        const nodes = (payload.nodes || []).filter(node => enabled.has(node.kind));
-        const points = new Map();
-        const maxRows = Math.max(1, ...columns.map(kind => nodes.filter(node => node.kind === kind && node.location).length));
-        base = [0, 0, 900, Math.max(250, 75 + maxRows * 70)];
-        const markup = columns.flatMap((kind, col) => nodes.filter(node => node.kind === kind && node.location).map((node, row) => {
-            const x = 84 + col * 181;
-            const y = 65 + row * 70;
-            points.set(node.id, [x,y]);
-            const unverified = enabled.has('status') && node.unverified;
-            return '<g role="button" tabindex="0" aria-pressed="false" aria-label="' + safe(node.label) +
-                '" data-feature="' + safe(node.id) + '"><circle class="ex-target" cx="' + x + '" cy="' + y +
-                '" r="15" fill="var(--surface)" stroke="' + (unverified ? 'var(--warning)' : 'var(--accent)') +
-                '" stroke-width="2"/><circle cx="' + x + '" cy="' + y + '" r="4" fill="currentColor"/>' +
-                '<text text-anchor="middle" x="' + x + '" y="' + (y + 37) + '">' + safe(node.code || spatialLabels[kind]) +
-                '</text></g>';
-        })).join('');
+        const until = slider && dates.length ? dates[Number(slider.value)] : '';
+        if (until) {
+            const label = dateFormat.format(new Date(until + 'T00:00:00+07:00'));
+            replay.querySelector('[data-time-label]').textContent = label;
+            slider.setAttribute('aria-valuetext',label);
+            replay.querySelector('[data-time="-1"]').disabled = slider.value === '0';
+            replay.querySelector('[data-time="1"]').disabled = slider.value === slider.max;
+        }
+        const nodes = (payload.nodes || []).filter(node => enabled.has(node.kind) && (!until || !node.available || node.available <= until)).map(node =>
+            until && node.verifiedOn && until < node.verifiedOn ? {...node, status:'Menunggu verifikasi', unverified:true,
+                description:'Pemanfaatan tercatat. Verifikasi belum diterbitkan pada tanggal yang dipilih.'} : node);
+        const clusters = new Map();
+        positions = new Map();
+        for (const node of nodes) {
+            if (!Object.hasOwn(sites,node.site)) continue;
+            positions.set(node.id,project(sites[node.site]));
+            if (!clusters.has(node.site)) clusters.set(node.site, []);
+            clusters.get(node.site).push(node);
+        }
         const nodeIds = new Set(nodes.map(node => node.id));
         const links = enabled.has('links') ? (payload.links || []).filter(link => nodeIds.has(link.from) && nodeIds.has(link.to)) : [];
-        const lines = links.filter(link => points.has(link.from) && points.has(link.to)).map(link => {
-            const [x,y] = points.get(link.from), [x2,y2] = points.get(link.to);
-            const path = 'M' + x + ' ' + y + 'L' + x2 + ' ' + y2;
-            return '<g role="button" tabindex="0" aria-pressed="false" aria-label="' + safe(link.label) +
-                '" data-feature="' + safe(link.id) + '"><path d="' + path + '" stroke="transparent" stroke-width="18"/>' +
-                '<path d="' + path + '" class="ex-target ex-link' + (enabled.has('status') && link.unverified ? ' ex-unverified' : '') +
-                '" pointer-events="none"/></g>';
+        const seen = new Set();
+        const lines = links.flatMap(link => {
+            const start = positions.get(link.from), end = positions.get(link.to);
+            if (!start || !end || start.join() === end.join()) return [];
+            const key = start.join() + '|' + end.join();
+            if (seen.has(key)) return [];
+            seen.add(key);
+            const destination = nodes.find(node => node.id === link.to);
+            const color = enabled.has('status') && destination.unverified ? '#e8b976' : colors[destination.kind];
+            const line = 'M' + start.join(' ') + 'L' + end.join(' ');
+            return `<g class="map-route" role="button" tabindex="0" aria-pressed="false"
+                aria-label="${safe(link.label)}" data-feature="${safe(link.id)}" style="--marker:${color}">
+                <path class="map-route-hit" d="${line}"/><path class="map-connection" d="${line}"/></g>`;
         }).join('');
-        svg.innerHTML = lines + markup;
-        if (reset || !svg.hasAttribute('viewBox')) setBox(base);
-        const button = node => '<li><button type="button" class="ex-btn" data-feature="' + safe(node.id) + '" aria-pressed="false">' +
-            safe(node.label) + (enabled.has('status') && node.status ? ' · ' + safe(node.status) : '') + '</button></li>';
-        const known = nodes.filter(node => node.location);
-        const unknown = nodes.filter(node => !node.location);
-        list.innerHTML = (known.length ? '<ul>' + known.map(button).join('') + '</ul>' : '<p>Belum ada lokasi pada lapisan ini.</p>') +
-            (unknown.length ? '<h3 class="ex-unmapped">Lokasi belum diketahui</h3><ul>' + unknown.map(button).join('') + '</ul>' : '') +
-            (links.length ? '<h3>Hubungan</h3><ul>' + links.map(button).join('') + '</ul>' : '');
-        const selected = [...nodes, ...links].find(item => item.id === picked);
+        const markers = [...clusters.values()].map(rows => {
+            const main = rows.find(row => row.kind === 'process' || row.kind === 'shipment') || rows[0];
+            const [x,y] = positions.get(main.id);
+            const color = enabled.has('status') && main.unverified ? '#e8b976' : colors[main.kind];
+            const groupIds = rows.map(row => row.id).join(' ');
+            return `<g transform="translate(${x} ${y})"><g class="map-symbol" role="button" tabindex="0" aria-pressed="false"
+                aria-label="${safe(main.label)}${rows.length > 1 ? ', ' + rows.length + ' catatan' : ''}"
+                data-feature="${safe(main.id)}" data-feature-ids="${safe(groupIds)}" style="--marker:${color}">
+                <circle r="22" fill="transparent"/><circle class="map-marker" r="10"/><circle class="map-marker-core" r="3.5"/>
+                <text x="15" y="-11">${safe(main.code)}${rows.length > 1 ? ' +' + (rows.length - 1) : ''}</text></g></g>`;
+        }).join('');
+        svg.innerHTML = (enabled.has('boundary') ? geography : '') + lines + markers;
+        refreshCamera();
+        const listButton = node => '<li><button type="button" data-feature="' + safe(node.id) + '" aria-pressed="false">' + safe(node.label) +
+            (enabled.has('status') && node.status ? ' · ' + safe(node.status) : '') + '</button></li>';
+        const known = nodes.filter(node => positions.has(node.id));
+        const unknown = nodes.filter(node => !positions.has(node.id));
+        list.innerHTML = (known.length ? '<ul>' + known.map(listButton).join('') + '</ul>' : '<p>Tidak ada titik untuk pilihan ini.</p>') +
+            (unknown.length ? '<h3>Lokasi belum diketahui</h3><ul>' + unknown.map(listButton).join('') + '</ul>' : '') +
+            (links.length ? '<h3>Hubungan antarcatatan</h3><ul>' + links.map(listButton).join('') + '</ul>' : '');
+        visible = [...nodes, ...links];
+        const selected = visible.find(item => item.id === picked);
         if (selected) select(selected);
-        else details.innerHTML = '<p>Pilih titik atau hubungan untuk memeriksa catatan.</p>';
+        else clear();
+    }
+
+    function pan(dx,dy) {
+        camera.x = Math.max(-460,Math.min(460,camera.x+dx));
+        camera.y = Math.max(-330,Math.min(330,camera.y+dy));
+        refreshCamera();
+    }
+
+    function zoom(action) {
+        if (action === 'in' || action === 'out') {
+            camera.size = Math.max(100, Math.min(690, camera.size * (action === 'in' ? .77 : 1.3)));
+        } else if (action === 'fit' && positions.size) {
+            const values = [...positions.values()];
+            const xs = values.map(point => point[0]), ys = values.map(point => point[1]);
+            const left = Math.min(...xs), top = Math.min(...ys), right = Math.max(...xs), bottom = Math.max(...ys);
+            camera = {x:(left+right)/2, y:(top+bottom)/2, size:Math.max(right-left,bottom-top)+150};
+        } else camera = {x:0,y:0,size:530};
+        refreshCamera();
     }
 
     root.addEventListener('change', event => {
-        if (event.target.matches('[data-layer]')) draw({reset: true});
+        if (event.target.matches('[data-layer]')) draw();
     });
-    function handle(event) {
-        const button = event.target.closest('[data-feature], [data-zoom]');
+    slider?.addEventListener('input', draw);
+    root.addEventListener('click', event => {
+        if (blockClick && surface.contains(event.target)) {
+            blockClick = false;
+            return;
+        }
+        const button = event.target.closest('[data-feature], [data-zoom], [data-clear], [data-time]');
         if (!button) return;
-        if (button.dataset.feature) {
-            const item = [...(payload.nodes || []), ...(payload.links || [])].find(row => row.id === button.dataset.feature);
+        if (button.hasAttribute('data-clear')) {
+            clear();
+            surface.focus({preventScroll:true});
+        } else if (button.dataset.feature) {
+            const item = visible.find(row => row.id === button.dataset.feature);
             if (item) select(item);
-            return;
+        } else if (button.dataset.zoom) zoom(button.dataset.zoom);
+        else {
+            slider.value = String(Number(slider.value) + Number(button.dataset.time));
+            draw();
         }
-        const [x,y,w,h] = svg.getAttribute('viewBox').split(' ').map(Number);
-        const command = button.dataset.zoom;
-        if (command === 'in' || command === 'out') {
-            const factor = command === 'in' ? .8 : 1.25;
-            const width = Math.max(base[2] * .44, Math.min(base[2] * 1.6, w * factor));
-            const height = h * width / w;
-            setBox([x + (w - width)/2, y + (h - height)/2, width, height]);
-        } else if (command === 'fit') {
-            const locations = [...svg.querySelectorAll('g[data-feature] circle.ex-target')];
-            if (!locations.length) return setBox(base);
-            const xs = locations.map(el => Number(el.getAttribute('cx')));
-            const ys = locations.map(el => Number(el.getAttribute('cy')));
-            const left = Math.min(...xs), top = Math.min(...ys);
-            setBox([left - 75, top - 50, Math.max(...xs) - left + 150, Math.max(...ys) - top + 110]);
-        } else setBox(base);
-    }
-    root.addEventListener('click', handle);
-    svg.addEventListener('keydown', event => {
-        if ((event.key === 'Enter' || event.key === ' ') && event.target.closest('[data-feature]')) {
+    });
+    surface.addEventListener('keydown', event => {
+        const directions = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]};
+        if (directions[event.key]) {
             event.preventDefault();
-            handle(event);
+            const [x,y] = directions[event.key];
+            pan(x*camera.size/9,y*camera.size/9);
+        } else if ((event.key === 'Enter' || event.key === ' ') && event.target.dataset.feature) {
+            event.preventDefault();
+            const item = visible.find(row => row.id === event.target.dataset.feature);
+            if (item) select(item);
         }
     });
-    draw({reset: true});
-    return next => { payload = next; picked = ''; draw({reset: true}); };
-}
+    surface.addEventListener('wheel', event => {
+        if (!event.ctrlKey && !event.metaKey) return;
+        event.preventDefault();
+        zoom(event.deltaY < 0 ? 'in' : 'out');
+    }, {passive:false});
+    surface.addEventListener('pointerdown', event => {
+        if (event.button || event.target.closest('[data-feature]')) return;
+        blockClick = false;
+        drag = {id:event.pointerId,x:event.clientX,y:event.clientY};
+        surface.setPointerCapture(event.pointerId);
+    });
+    surface.addEventListener('pointermove', event => {
+        if (!drag || drag.id !== event.pointerId) return;
+        const dx = drag.x - event.clientX, dy = drag.y - event.clientY;
+        if (!blockClick && Math.hypot(dx,dy) < 4) return;
+        blockClick = true;
+        const units = viewBox()[2] / surface.clientWidth;
+        pan(dx*units,dy*units);
+        drag = {id:event.pointerId,x:event.clientX,y:event.clientY};
+    });
+    surface.addEventListener('lostpointercapture', () => { drag = null; });
+    new ResizeObserver(refreshCamera).observe(surface);
 
-const boundarySource = 'https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IDN/ADM2/geoBoundaries-IDN-ADM2_simplified.geojson';
-
-function cityOutline(data) {
-    if (data?.type !== 'FeatureCollection') throw new Error('Format batas kota tidak dikenali.');
-    const feature = data.features.find(row => /^(?:(?:kota|city of)\s+)?surabaya(?:\s+city)?$/i.test(row.properties?.shapeName));
-    const geometry = feature?.geometry;
-    const polygons = geometry?.type === 'Polygon' ? [geometry.coordinates]
-        : geometry?.type === 'MultiPolygon' ? geometry.coordinates : [];
-    const rings = polygons.flat();
-    const valid = point => point?.length >= 2 && point.slice(0, 2).every(Number.isFinite)
-        && point[0] >= 112.4 && point[0] <= 113.2 && point[1] >= -7.7 && point[1] <= -6.8;
-    if (!rings.length || rings.some(ring => ring.length < 4 || !ring.every(valid)
-        || ring[0][0] !== ring.at(-1)[0] || ring[0][1] !== ring.at(-1)[1])) {
-        throw new Error('Geometri Surabaya belum dapat diverifikasi.');
+    function update(next) {
+        payload = next;
+        picked = '';
+        if (replay) {
+            dates = [...new Set((next.nodes || []).flatMap(node => [node.available,node.verifiedOn]).filter(Boolean))].sort();
+            replay.hidden = dates.length < 2;
+            slider.max = String(Math.max(0,dates.length - 1));
+            slider.value = slider.max;
+        }
+        draw();
+        zoom('reset');
     }
-    const points = rings.flat();
-    const west = Math.min(...points.map(point => point[0]));
-    const east = Math.max(...points.map(point => point[0]));
-    const south = Math.min(...points.map(point => point[1]));
-    const north = Math.max(...points.map(point => point[1]));
-    const scale = Math.min(540 / (east - west), 280 / (north - south));
-    if (!Number.isFinite(scale) || east <= west || north <= south) throw new Error('Cakupan batas tidak sah.');
-    return rings.map(ring => ring.map(([lon, lat], index) => (index ? 'L' : 'M') +
-        (300 + (lon - (west + east)/2) * scale).toFixed(2) + ' ' +
-        (160 - (lat - (south + north)/2) * scale).toFixed(2)).join('') + 'Z').join('');
-}
-
-function mountReference(root) {
-    const button = root.querySelector('[data-reference]');
-    const panel = root.querySelector('[data-reference-panel]');
-    let path;
-    button.addEventListener('click', async () => {
-        if (!panel.hidden && path) {
-            panel.hidden = true;
-            button.setAttribute('aria-expanded', 'false');
-            return;
-        }
-        panel.hidden = false;
-        button.setAttribute('aria-expanded', 'true');
-        button.disabled = true;
-        panel.querySelector('[role=status]').textContent = 'Memuat batas administrasi Surabaya…';
-        try {
-            if (!path) {
-                const response = await fetch(boundarySource, {credentials:'omit', signal:AbortSignal.timeout(8000)});
-                if (!response.ok) throw new Error('Data batas tidak tersedia.');
-                path = cityOutline(await response.json());
-            }
-            panel.querySelector('path').setAttribute('d', path);
-            panel.querySelector('svg').hidden = false;
-            panel.querySelector('[role=status]').textContent = 'Batas Surabaya · Tahun data 2020. Titik operasional sintetis ditampilkan pada skema terpisah.';
-        } catch {
-            panel.querySelector('[role=status]').textContent = 'Batas geografis belum dapat dimuat atau diverifikasi. Skema dan daftar catatan tetap tersedia.';
-        } finally {
-            button.disabled = false;
-        }
-    });
+    update(initial);
+    return update;
 }
 
 
@@ -1583,41 +1724,44 @@ function lotFacts(fixture, lot) {
 function spatialLot(fixture, lot) {
     if (!lot) return {};
     const nodes = [], links = [];
-    const add = (id, kind, label, code, grams, location, status, description, unverified = false) => {
-        nodes.push({id, kind, label, code, grams, location, status, description, unverified});
+    const january = day => '2026-01-' + String(day).padStart(2,'0');
+    const add = (id, kind, label, grams, site, status, description, day, verifiedOn) => {
+        nodes.push({id, kind, label, code:id, grams, site, status, description, date:january(day) + 'T09:00:00+07:00',
+            available:january(day), verifiedOn, unverified:status === 'Belum diverifikasi'});
         return id;
     };
-    const connect = (from, to, label, unverified = false) => links.push({
-        id: from + '/' + to, from, to, label, unverified,
-        description: 'Hubungan antara dua catatan sintetis. Posisi dan garis bersifat ilustratif.',
+    const connect = (from, to, label) => links.push({
+        id: from + '/' + to, from, to, label,
+        description: 'Hubungan antara dua catatan sintetis.',
     });
-    const process = add('lot-' + lot.id, 'process', 'Fasilitas pengolahan demo', lot.id,
-        lot.phase === 'Selesai' ? lot.comp * 1000 : null, 'Fasilitas sintetis', lot.phase,
-        'Kelompok bahan diproses di fasilitas fiktif dalam skenario ini.');
+    const process = add(lot.id, 'process', 'Fasilitas pengolahan demo',
+        lot.phase === 'Selesai' ? lot.comp * 1000 : null, 'PLANT', lot.phase,
+        'Fasilitas fiktif untuk demonstrasi di area Jambangan.', lot.phase === 'Selesai' ? 5 : 3);
     for (const [id, amount] of lot.inputs) {
         const material = fixture.materials.find(row => row[0] === id);
         const parent = fixture.materials.find(row => row[0] === material?.[3]);
         const source = add(id, 'source', parent ? 'Asal bahan ' + id : 'Asal ' + id + ' belum diketahui',
-            id, amount * 1000, parent?.[3], parent ? 'Asal tercatat' : 'Lokasi tidak diketahui',
-            parent ? 'Kode asal sintetis ' + parent[3] + ', terkait catatan induk ' + parent[0] + '. Koordinat tidak tersedia.' :
-                'Catatan induk tidak tersedia. Bahan tetap dapat ditelusuri sejak tercatat sebagai fraksi hasil sortir.', !parent);
+            amount * 1000, parent?.[3]?.replace(/-0/, '-'), parent ? 'Asal tercatat' : 'Lokasi belum diketahui',
+            parent ? 'Sumber fiktif terkait catatan induk ' + parent[0] + '.' :
+                'Catatan induk tidak tersedia. Bahan mulai dapat ditelusuri sejak dicatat sebagai fraksi hasil sortir.', 2);
         connect(source, process, 'Bahan ' + id + ' dipakai pada ' + lot.id);
     }
     for (const shipment of getRecords(fixture, lot).shipments) {
-        const sent = add(shipment.id, 'shipment', shipment.recipient, shipment.id, shipment.sent * 1000,
-            shipment.recipient, 'Dikirim', 'Tujuan dalam catatan pengiriman sintetis.');
+        const site = 'DEMO-' + Number(shipment.id.slice(1));
+        const sent = add(shipment.id, 'shipment', shipment.recipient, shipment.sent * 1000,
+            site, 'Dikirim', 'Tujuan pengiriman fiktif.', 10);
         connect(process, sent, 'Pengiriman ' + shipment.id);
         for (const receipt of shipment.receipts) {
-            const received = add(receipt.id, 'receipt', 'Penerimaan ' + receipt.id, receipt.id, receipt.mass * 1000,
-                shipment.recipient, 'Diterima', 'Penerimaan dicatat untuk pengiriman ' + shipment.id + '.');
+            const received = add(receipt.id, 'receipt', 'Penerimaan ' + receipt.id, receipt.mass * 1000,
+                site, 'Diterima', 'Penerimaan ditampilkan pada tujuan pengiriman ' + shipment.id + '.', 10 + Number(receipt.id.slice(1)));
             connect(sent, received, 'Catatan penerimaan ' + receipt.id);
             for (const claim of receipt.claims) {
                 const verified = claim.status === 'Terverifikasi';
-                const use = add(claim.id, 'use', 'Pemanfaatan ' + claim.id, claim.id, claim.mass * 1000,
-                    'Petak demonstrasi', claim.status,
-                    verified ? 'Penggunaan di petak fiktif diperiksa oleh verifikator berbeda.' :
-                        'Berat klaim ini belum masuk berat penggunaan terverifikasi.', !verified);
-                connect(received, use, 'Hubungan pemanfaatan ' + claim.id, !verified);
+                const use = add(claim.id, 'use', 'Pemanfaatan ' + claim.id, claim.mass * 1000,
+                    'PETAK-DEMO', verified ? 'Terverifikasi' : 'Belum diverifikasi',
+                    verified ? 'Pemanfaatan pada lokasi fiktif diperiksa oleh verifikator berbeda.' :
+                        'Berat klaim ini belum masuk berat penggunaan terverifikasi.', 15, verified ? january(17) : undefined);
+                connect(received, use, 'Hubungan pemanfaatan ' + claim.id);
             }
         }
     }
@@ -1731,14 +1875,7 @@ async function init() {
         '<option value="feb">Februari 2026</option></select></label><label>Lot <select name="lot">' +
         fixture.lots.map(lot => '<option>' + esc(lot.id) + '</option>').join('') + '</select></label>';
     const map = root.querySelector('[data-public-map]');
-    map.innerHTML = spatialMarkup(controls) + '<p class="ex-note" data-map-cutoff></p>' +
-        '<button class="ex-btn" type="button" data-reference aria-expanded="false" aria-controls="reference-boundary">Batas Surabaya · sumber daring</button>' +
-        '<div id="reference-boundary" data-reference-panel hidden><p class="ex-note" role="status"></p>' +
-        '<svg hidden class="ex-canvas" viewBox="0 0 600 320" role="img" aria-label="Batas administratif Surabaya">' +
-        '<path fill="var(--surface)" stroke="var(--muted)" fill-rule="evenodd"/></svg>' +
-        '<p class="ex-note"><a href="https://www.geoboundaries.org/api/current/gbOpen/IDN/ADM2/">geoBoundaries ADM2</a> · BPS, WFP dan OCHA ROAP · ' +
-        '<a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a></p></div>';
-    mountReference(map);
+    map.innerHTML = spatialMarkup(controls, true) + '<p class="ex-note" data-map-cutoff></p>';
     const mapRoot = map.querySelector('[data-spatial]');
     const updateMap = mountSpatial(mapRoot);
     function filter(container) {

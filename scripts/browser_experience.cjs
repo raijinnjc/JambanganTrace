@@ -43,6 +43,7 @@ async function run(browser, width, height, useServer) {
         await capture('journey');
         await page.locator('.experience .mast').getByRole('link',{name:'Jejak spasial'}).click();
         const map = page.locator('[data-public-map]');
+        await map.getByText('Daftar lokasi dan hubungan',{exact:true}).click();
         await map.getByText('Lokasi belum diketahui',{exact:true}).waitFor();
         await map.locator('[data-feature-list]').getByRole('button',{name:/Asal F-002/}).click();
         assert.match(await map.locator('[data-inspect-location]').innerText(), /Catatan induk tidak tersedia/);
@@ -57,16 +58,21 @@ async function run(browser, width, height, useServer) {
         assert.notEqual(await canvas.getAttribute('viewBox'),before);
         await map.getByRole('button',{name:'Setel ulang'}).click();
         assert.equal(await canvas.getAttribute('viewBox'),before);
-        await map.getByText('Lapisan tampilan',{exact:true}).click();
+        if (!(await map.locator('.map-layers').getAttribute('open')!==null)) {
+            await map.getByText('Lapisan tampilan',{exact:true}).click();
+        }
         await map.getByLabel('Lokasi pemanfaatan',{exact:true}).uncheck();
         assert.equal(await map.locator('[data-feature-list]').getByRole('button',{name:/Pemanfaatan P04/}).count(),0);
         await map.getByLabel('Lokasi pemanfaatan',{exact:true}).check();
+        assert.ok(await canvas.locator('.map-boundary').evaluate(path => path.getTotalLength()) > 500);
+        await map.getByRole('button',{name:'Tanggal sebelumnya'}).click();
+        assert.match(await map.locator('[data-time-label]').innerText(), /15 Jan/);
         await map.locator('[data-feature-list]').getByRole('button',{name:/Pemanfaatan P04/}).click();
+        assert.match(await map.locator('[data-inspect-location]').innerText(), /Menunggu verifikasi/);
+        await map.getByRole('button',{name:'Tanggal berikutnya'}).click();
+        assert.match(await map.locator('[data-inspect-location]').innerText(), /Terverifikasi/);
+        await map.getByText('Daftar lokasi dan hubungan',{exact:true}).click();
         await capture('spatial');
-        if (!useServer && width === 1440) {
-            await map.getByRole('button',{name:/Batas Surabaya/}).click();
-            await map.getByText(/Skema dan daftar catatan tetap tersedia/).waitFor();
-        }
         assert.deepEqual(errors, []);
     } finally {
         await context.close();
@@ -92,6 +98,7 @@ async function recordVisitor(browser) {
             await page.getByRole('button',{name:'Berikutnya',exact:true}).click();
         }
         await page.locator('.experience .mast').getByRole('link',{name:'Jejak spasial'}).click();
+        await page.locator('[data-public-map]').getByText('Daftar lokasi dan hubungan',{exact:true}).click();
         await page.locator('[data-public-map] [data-feature-list]').getByRole('button',{name:/Pemanfaatan P01/}).click();
         await page.waitForTimeout(850);
     } finally {

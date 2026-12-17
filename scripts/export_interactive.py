@@ -49,7 +49,7 @@ if(demoLocation()[0]!=='ringkasan')renderDemoPage();
                         '<a class="details-button" href="#intro">Beranda</a><a class="details-button" href="#masuk">Masuk simulasi</a>')
     page = replace_once(page, 'function renderDemoPage() {',
                         'function renderDemoPage() {\n if (["intro","explore","journey","map","how"].includes(location.hash.slice(1))) return;')
-    source = "\n".join((ASSETS / name).read_text() for name in ("motion-controller.js", "spatial.js", "explore.js"))
+    source = "\n".join((ASSETS / name).read_text() for name in ("motion-controller.js", "geo/surabaya.js", "spatial.js", "explore.js"))
     source = re.sub(r"^(?:import .*;|export )", "", source, flags=re.M)
     source = source.replace("import.meta.url", "location.href")
     # There is already an operational drawer in the simulator; isolate visitor state.
